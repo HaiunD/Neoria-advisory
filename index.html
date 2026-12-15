@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEORIA Advisory — Expertise comptable, audit & commissariat aux comptes des fonds d'investissement</title>
-<meta name="description" content="NEORIA Advisory, cabinet d'expertise comptable et de commissariat aux comptes à Paris 17e. Spécialiste de l'audit des sociétés de gestion et fonds d'investissement.">
+<title>NEORIA Advisory — Expert-comptable & commissaire aux comptes à Paris 17e | Fonds d'investissement</title>
+<meta name="description" content="NEORIA Advisory, cabinet d'expertise comptable et de commissariat aux comptes à Paris 17e. Spécialiste de l'audit des sociétés de gestion et des fonds d'investissement (FIA, FPCI, SCPI, private equity).">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="NEORIA Advisory">
+<meta name="theme-color" content="#152a4e">
 <link rel="canonical" href="https://www.neoriadvisory.com/">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <meta property="og:title" content="NEORIA Advisory — Expertise comptable & audit des fonds d'investissement">
@@ -12,16 +15,46 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.neoriadvisory.com/">
 <meta property="og:image" content="https://www.neoriadvisory.com/assets/logo.png">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NEORIA Advisory">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "AccountingService",
-  "name": "NEORIA Advisory",
-  "image": "https://www.neoriadvisory.com/assets/logo.png",
-  "description": "Cabinet d'expertise comptable et de commissariat aux comptes spécialisé dans l'audit des sociétés de gestion et fonds d'investissement.",
-  "address": {"@type": "PostalAddress","streetAddress": "127 boulevard Malesherbes","postalCode": "75017","addressLocality": "Paris","addressCountry": "FR"},
-  "telephone": "+33624541327",
-  "url": "https://www.neoriadvisory.com/"
+  "@graph": [
+    {
+      "@type": ["AccountingService", "ProfessionalService"],
+      "@id": "https://www.neoriadvisory.com/#cabinet",
+      "name": "NEORIA Advisory",
+      "url": "https://www.neoriadvisory.com/",
+      "logo": "https://www.neoriadvisory.com/assets/logo.png",
+      "image": "https://www.neoriadvisory.com/assets/logo.png",
+      "description": "Cabinet d'expertise comptable et de commissariat aux comptes à Paris 17e, spécialisé dans l'audit des sociétés de gestion et des fonds d'investissement (FIA, FPCI, SCPI, private equity).",
+      "address": {"@type": "PostalAddress", "streetAddress": "127 boulevard Malesherbes", "postalCode": "75017", "addressLocality": "Paris", "addressRegion": "Île-de-France", "addressCountry": "FR"},
+      "telephone": "+33624541327",
+      "email": "contact@neoriadvisory.com",
+      "areaServed": "FR",
+      "knowsAbout": ["Expertise comptable", "Commissariat aux comptes", "Audit", "Fonds d'investissement", "Sociétés de gestion", "FPCI", "SCPI", "Private equity"],
+      "founder": {"@id": "https://www.neoriadvisory.com/#david-haiun"}
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.neoriadvisory.com/#david-haiun",
+      "name": "David Haiun",
+      "jobTitle": "Partner",
+      "image": "https://www.neoriadvisory.com/assets/david-portrait.jpg",
+      "worksFor": {"@id": "https://www.neoriadvisory.com/#cabinet"},
+      "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Columbia University"}]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.neoriadvisory.com/#site",
+      "url": "https://www.neoriadvisory.com/",
+      "name": "NEORIA Advisory",
+      "inLanguage": "fr-FR",
+      "publisher": {"@id": "https://www.neoriadvisory.com/#cabinet"}
+    }
+  ]
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
