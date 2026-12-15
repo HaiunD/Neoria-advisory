@@ -90,8 +90,15 @@ a{color:inherit;text-decoration:none}
 .partners{padding:56px 0 64px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
 .partners .eyebrow{margin-bottom:34px}
 .marquee{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marquee-track{display:inline-flex;gap:64px;animation:scroll 26s linear infinite}
-.marquee-track span{font-family:'Cormorant Garamond',serif;font-size:26px;color:#9aa4b3;letter-spacing:.05em;font-weight:600}
+.marquee-track{display:inline-flex;align-items:center;gap:80px;padding-right:80px;animation:scroll 34s linear infinite}
+.marquee-track img{display:block;width:auto;filter:grayscale(1);opacity:.55;transition:opacity .3s,filter .3s}
+.marquee-track img:hover{filter:none;opacity:1}
+.marquee-track .logo-lehman{height:24px}
+.marquee-track .logo-cs{height:28px}
+.marquee-track .logo-bnp{height:70px;margin:-12px 0}
+.marquee-track .logo-columbia{height:34px}
+.marquee-track .logo-x{height:52px}
+.marquee-track .logo-text{font-family:'Cormorant Garamond',serif;font-size:26px;color:#7d8796;letter-spacing:.05em;font-weight:600}
 @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* Contact */
