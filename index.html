@@ -42,7 +42,7 @@
       "@type": "Person",
       "@id": "https://www.neoriadvisory.com/#david-haiun",
       "name": "David Haiun",
-      "jobTitle": "Fondateur & CEO",
+      "jobTitle": "CEO",
       "image": "https://www.neoriadvisory.com/assets/david-portrait.jpg",
       "worksFor": {"@id": "https://www.neoriadvisory.com/#cabinet"},
       "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Columbia University"}]
@@ -61,7 +61,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="site-header">
@@ -69,7 +69,7 @@
     <a href="index.html" class="brand"><img src="assets/logo.png" alt="NEORIA Advisory" class="brand-logo"></a>
     <nav class="nav">
       <a href="index.html">Accueil</a>
-      <a href="index.html#metiers">Nos métiers</a>
+      <div class="nav-drop"><a href="index.html#metiers" class="nav-drop-btn" aria-haspopup="true">Nos métiers <span class="caret">▾</span></a><div class="nav-menu"><a href="index.html#metier-expertise">Expertise comptable</a><a href="index.html#metier-audit">Audit &amp; commissariat aux comptes</a><a href="index.html#metier-fonds">Fonds d'investissement</a><a href="index.html#metier-transaction">Transaction services</a><a href="index.html#metier-cfo">Accompagnement des directions financières</a><a href="index.html#metier-labft">Conformité LAB-FT</a></div></div>
       <a href="index.html#difference">Notre différence</a>
       <a href="index.html#equipe">Équipe</a>
       <a href="blog.html">Ressources</a>
@@ -141,79 +141,58 @@
 <section id="metiers" class="section">
   <div class="container">
     <p class="eyebrow center reveal">Nos métiers</p>
-    <h2 class="section-title center reveal">Six expertises, un interlocuteur</h2>
-    <div class="cards">
-      <article class="card reveal"><span class="card-num">01</span><h3>Expertise comptable</h3><p>Tenue, révision et établissement des comptes, conseil fiscal et social, accompagnement à la structuration juridique et au pilotage de votre activité.</p></article>
-      <article class="card reveal"><span class="card-num">02</span><h3>Audit & commissariat aux comptes</h3><p>Missions légales et contractuelles de certification, audit d'acquisition et revue des comptes, dans le strict respect des normes d'exercice professionnel.</p></article>
-      <article class="card card-accent reveal"><span class="card-num">03</span><h3>Fonds d'investissement</h3><p>Expertise comptable et commissariat aux comptes dédiés aux sociétés de gestion et aux OPC : FIA, FPCI, SCPI, fonds de private equity et véhicules d'investissement.</p></article>
-      <a class="card card-link reveal" href="#transaction"><span class="card-num">04</span><h3>Transaction services</h3><p>Due diligences financières pour sécuriser vos acquisitions, cessions et levées de fonds.</p><span class="card-more">En savoir plus</span></a>
-      <a class="card card-link reveal" href="#cfo"><span class="card-num">05</span><h3>Accompagnement des directions financières</h3><p>Diagnostic, structuration et pilotage de votre fonction finance pour accompagner votre croissance.</p><span class="card-more">En savoir plus</span></a>
-      <a class="card card-link reveal" href="#lab-ft"><span class="card-num">06</span><h3>Conformité LAB-FT</h3><p>Dispositifs de lutte anti-blanchiment sur tout le cycle client, pour les secteurs du luxe et de l'art.</p><span class="card-more">En savoir plus</span></a>
+    <h2 class="section-title center reveal">Six expertises, une équipe à votre disposition</h2>
+    <p class="metiers-hint reveal">Cliquez sur un métier pour découvrir notre accompagnement.</p>
+    <div class="cards metier-cards" role="tablist">
+      <button class="card metier-card reveal" id="metier-expertise" data-panel="p-expertise" role="tab" aria-selected="false"><span class="card-num">01</span><h3>Expertise comptable</h3><p>Tenue, révision et établissement des comptes, conseil fiscal et social.</p><span class="card-more">Voir le détail</span></button>
+      <button class="card metier-card reveal" id="metier-audit" data-panel="p-audit" role="tab" aria-selected="false"><span class="card-num">02</span><h3>Audit & commissariat aux comptes</h3><p>Certification légale et contractuelle, audit d'acquisition, revue des comptes.</p><span class="card-more">Voir le détail</span></button>
+      <button class="card metier-card reveal" id="metier-fonds" data-panel="p-fonds" role="tab" aria-selected="false"><span class="card-num">03</span><h3>Fonds d'investissement</h3><p>Expertise comptable et commissariat aux comptes des sociétés de gestion et des OPC.</p><span class="card-more">Voir le détail</span></button>
+      <button class="card metier-card reveal" id="metier-transaction" data-panel="p-transaction" role="tab" aria-selected="false"><span class="card-num">04</span><h3>Transaction services</h3><p>Due diligences financières pour vos acquisitions, cessions et levées de fonds.</p><span class="card-more">Voir le détail</span></button>
+      <button class="card metier-card reveal" id="metier-cfo" data-panel="p-cfo" role="tab" aria-selected="false"><span class="card-num">05</span><h3>Accompagnement des directions financières</h3><p>Diagnostic, structuration et pilotage de votre fonction finance.</p><span class="card-more">Voir le détail</span></button>
+      <button class="card metier-card reveal" id="metier-labft" data-panel="p-labft" role="tab" aria-selected="false"><span class="card-num">06</span><h3>Conformité LAB-FT</h3><p>Dispositifs anti-blanchiment sur tout le cycle client, pour le luxe et l'art.</p><span class="card-more">Voir le détail</span></button>
     </div>
-  </div>
-</section>
 
-<section id="transaction" class="section section-offer">
-  <div class="container">
-    <div class="offer-head reveal">
-      <p class="eyebrow">Transaction services</p>
-      <h2 class="section-title">Sécurisez vos opérations d'acquisition, de cession et de levée de fonds</h2>
-    </div>
-    <ol class="steps">
-      <li class="step reveal"><span class="step-num">01</span><h3>Cadrage de la mission</h3><ul><li>Réunion de lancement et définition du périmètre</li><li>Compréhension de l'activité de la cible et des enjeux de la transaction</li><li>Liste des documents à obtenir (IRL)</li><li>Organisation et reporting de la cible</li></ul></li>
-      <li class="step reveal"><span class="step-num">02</span><h3>Analyse de la data</h3><ul><li>États financiers historiques</li><li>Performance et rentabilité</li><li>BFR et dette nette</li><li>Identification des risques</li></ul></li>
-      <li class="step reveal"><span class="step-num">03</span><h3>Rédaction du rapport</h3><ul><li>Synthèse des principaux constats</li><li>Discussion des points clés et des ajustements</li><li>Restitution et échanges avec le management</li></ul></li>
-      <li class="step reveal"><span class="step-num">04</span><h3>Suivi selon le besoin</h3><ul><li>Travaux complémentaires sur demande</li><li>Support en phase de Q&amp;A</li></ul></li>
-    </ol>
-  </div>
-</section>
-
-<section id="cfo" class="section section-offer section-offer-alt">
-  <div class="container">
-    <div class="offer-head reveal">
-      <p class="eyebrow">Accompagnement des directions financières</p>
-      <h2 class="section-title">Renforcez votre fonction finance pour accompagner votre croissance</h2>
-    </div>
-    <ol class="steps">
-      <li class="step reveal"><span class="step-num">Phase 1</span><h3>Diagnostic</h3><ul><li>Analyse de l'organisation financière existante</li><li>Revue des processus clés (facturation, clôture…)</li><li>Forces, faiblesses et priorités</li></ul></li>
-      <li class="step reveal"><span class="step-num">Phase 2</span><h3>Structuration</h3><ul><li>Définition de l'organisation cible</li><li>Formalisation des processus financiers</li><li>Mise en place d'indicateurs clés (KPI)</li></ul></li>
-      <li class="step reveal"><span class="step-num">Phase 3</span><h3>Pilotage</h3><ul><li>Construction des reportings</li><li>Tableaux de bord financiers</li><li>Analyse des écarts</li><li>Prévisions de trésorerie et de résultats</li></ul></li>
-      <li class="step reveal"><span class="step-num">Phase 4</span><h3>Suivi</h3><ul><li>Renfort ponctuel des équipes finance</li><li>Accompagnement des décisions stratégiques</li><li>Préparation des opérations de financement ou de croissance</li></ul></li>
-    </ol>
-  </div>
-</section>
-
-<section id="lab-ft" class="section section-offer">
-  <div class="container">
-    <div class="offer-head reveal">
-      <p class="eyebrow">Conformité LAB-FT</p>
-      <h2 class="section-title">Sécurisez votre activité, protégez votre réputation</h2>
-      <p class="offer-lead">Un accompagnement sur tout le cycle client, pour les professionnels assujettis aux obligations de lutte contre le blanchiment et le financement du terrorisme.</p>
-    </div>
-    <ol class="steps">
-      <li class="step reveal"><span class="step-num">01</span><h3>Entrée en relation et KYC</h3><ul><li>Process de collecte des informations</li><li>Identification du bénéficiaire effectif</li></ul></li>
-      <li class="step reveal"><span class="step-num">02</span><h3>Évaluation du risque</h3><ul><li>Process d'évaluation du risque de chaque client</li></ul></li>
-      <li class="step reveal"><span class="step-num">03</span><h3>Cartographie des risques</h3><ul><li>Dispositif d'évaluation des risques propres à votre secteur</li></ul></li>
-      <li class="step reveal"><span class="step-num">04</span><h3>Suivi continu</h3><ul><li>Vigilance constante sur la relation d'affaires</li><li>Mises à jour régulières des outils</li></ul></li>
-    </ol>
-    <div class="sectors reveal">
-      <span class="sectors-label">Nos secteurs d'expertise</span>
-      <span class="chip">Agences immobilières de luxe</span>
-      <span class="chip">Maisons d'art et ventes aux enchères</span>
-      <span class="chip">Joaillerie et orfèvrerie</span>
-      <span class="chip">Horlogerie</span>
-    </div>
-  </div>
-</section>
-
-<section id="pourquoi" class="section section-why">
-  <div class="container">
-    <p class="eyebrow center reveal">Pourquoi NEORIA ?</p>
-    <h2 class="section-title center reveal">Ce qui fait la différence</h2>
-    <div class="cards">
-      <article class="card reveal"><span class="card-num">01</span><h3>Une équipe expérimentée</h3><p>Issue des plus grands cabinets, notre équipe combine expertise transactionnelle, financière et réglementaire acquise auprès d'acteurs de premier plan.</p></article>
-      <article class="card reveal"><span class="card-num">02</span><h3>Une approche pragmatique</h3><p>Une démarche flexible et orientée résultats : nous vous alertons en temps réel sur les points clés et proposons des solutions adaptées.</p></article>
-      <article class="card reveal"><span class="card-num">03</span><h3>Un fort niveau d'implication</h3><p>Des associés mobilisés directement sur vos dossiers, pour un accompagnement de proximité et sur-mesure.</p></article>
+    <div class="metier-panels">
+      <div class="metier-panel" id="p-expertise" role="tabpanel" hidden>
+        <h3>Expertise comptable</h3>
+        <ul class="panel-list"><li>Tenue, révision et établissement des comptes annuels</li><li>Conseil fiscal et social</li><li>Accompagnement à la structuration juridique</li><li>Pilotage de votre activité</li></ul>
+      </div>
+      <div class="metier-panel" id="p-audit" role="tabpanel" hidden>
+        <h3>Audit & commissariat aux comptes</h3>
+        <ul class="panel-list"><li>Missions légales de certification des comptes</li><li>Missions contractuelles</li><li>Audit d'acquisition</li><li>Revue des comptes, dans le respect des normes d'exercice professionnel</li></ul>
+      </div>
+      <div class="metier-panel" id="p-fonds" role="tabpanel" hidden>
+        <h3>Fonds d'investissement</h3>
+        <ul class="panel-list"><li>Sociétés de gestion de portefeuille</li><li>OPC : FIA, FPCI, SCPI</li><li>Fonds de private equity</li><li>Véhicules d'investissement</li></ul>
+      </div>
+      <div class="metier-panel" id="p-transaction" role="tabpanel" hidden>
+        <h3>Transaction services — sécurisez vos opérations</h3>
+        <ol class="steps">
+          <li class="step"><span class="step-num">01</span><h4>Cadrage</h4><p>Périmètre, enjeux de la transaction, liste des documents (IRL), organisation de la cible.</p></li>
+          <li class="step"><span class="step-num">02</span><h4>Analyse de la data</h4><p>États financiers historiques, rentabilité, BFR et dette nette, identification des risques.</p></li>
+          <li class="step"><span class="step-num">03</span><h4>Rapport</h4><p>Synthèse des constats, points clés et ajustements, restitution au management.</p></li>
+          <li class="step"><span class="step-num">04</span><h4>Suivi</h4><p>Travaux complémentaires sur demande, support en phase de Q&amp;A.</p></li>
+        </ol>
+      </div>
+      <div class="metier-panel" id="p-cfo" role="tabpanel" hidden>
+        <h3>Accompagnement des directions financières</h3>
+        <ol class="steps">
+          <li class="step"><span class="step-num">Phase 1</span><h4>Diagnostic</h4><p>Organisation financière, processus clés (facturation, clôture), priorités.</p></li>
+          <li class="step"><span class="step-num">Phase 2</span><h4>Structuration</h4><p>Organisation cible, processus formalisés, indicateurs clés (KPI).</p></li>
+          <li class="step"><span class="step-num">Phase 3</span><h4>Pilotage</h4><p>Reportings, tableaux de bord, analyse des écarts, prévisions de trésorerie.</p></li>
+          <li class="step"><span class="step-num">Phase 4</span><h4>Suivi</h4><p>Renfort des équipes, décisions stratégiques, opérations de financement.</p></li>
+        </ol>
+      </div>
+      <div class="metier-panel" id="p-labft" role="tabpanel" hidden>
+        <h3>Conformité LAB-FT — protégez votre réputation</h3>
+        <ol class="steps">
+          <li class="step"><span class="step-num">01</span><h4>KYC</h4><p>Collecte des informations et identification du bénéficiaire effectif.</p></li>
+          <li class="step"><span class="step-num">02</span><h4>Évaluation du risque</h4><p>Process d'évaluation du risque de chaque client.</p></li>
+          <li class="step"><span class="step-num">03</span><h4>Cartographie</h4><p>Dispositif d'évaluation des risques propres à votre secteur.</p></li>
+          <li class="step"><span class="step-num">04</span><h4>Suivi continu</h4><p>Vigilance constante et mises à jour régulières des outils.</p></li>
+        </ol>
+        <div class="sectors"><span class="sectors-label">Secteurs</span><span class="chip">Immobilier de luxe</span><span class="chip">Art et ventes aux enchères</span><span class="chip">Joaillerie et orfèvrerie</span><span class="chip">Horlogerie</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -227,10 +206,9 @@
       <p>Nous mettons cette expérience au service de l'audit et du commissariat aux comptes des sociétés de gestion et des fonds d'investissement.</p>
     </div>
     <ul class="feature-list reveal">
-      <li>Connaissance approfondie des OPC et de la réglementation AMF</li>
-      <li>Maîtrise des problématiques de valorisation et de reporting</li>
-      <li>Interlocuteur unique, disponible et réactif</li>
-      <li>Approche sur-mesure pour chaque structure</li>
+      <li><strong>Une équipe expérimentée</strong> — issue des plus grands cabinets, alliant expertise transactionnelle, financière et réglementaire</li>
+      <li><strong>Une approche pragmatique</strong> — orientée résultats, avec des alertes en temps réel sur les points clés</li>
+      <li><strong>Un fort niveau d'implication</strong> — des associés mobilisés directement sur vos dossiers</li>
     </ul>
   </div>
 </section>
@@ -238,14 +216,14 @@
 <section id="equipe" class="section section-team">
   <div class="container">
     <p class="eyebrow center reveal">Notre équipe</p>
-    <h2 class="section-title center reveal">L'expertise au service de votre exigence</h2>
-    <p class="team-intro reveal">Une équipe pluridisciplinaire, organisée en pôles et dirigée par son fondateur, qui reste votre interlocuteur sur chaque dossier.</p>
+    <h2 class="section-title center reveal">Une équipe à votre disposition</h2>
+    <p class="team-intro reveal">Une équipe pluridisciplinaire, organisée en pôles d'expertise et réunie autour de son CEO, mobilisée sur chacun de vos dossiers.</p>
     <div class="team-grid">
       <article class="team-card reveal">
-        <div class="team-photo"><img src="assets/david-portrait.jpg" alt="Portrait de David Haiun, fondateur et CEO de NEORIA Advisory" width="360" height="432"></div>
+        <div class="team-photo"><img src="assets/david-portrait.jpg" alt="Portrait de David Haiun, CEO de NEORIA Advisory" width="360" height="432"></div>
         <div class="team-body">
-          <h3>David Haiun</h3>
-          <p class="team-role">Fondateur & CEO — Financial Advisor · Accountant · Auditor</p>
+          <h3>HAIUN David</h3>
+          <p class="team-role">CEO — Financial Advisor · Accountant · Auditor</p>
           <p class="team-bio">Diplômé d'un Master of Science de Columbia University, David a passé 15 ans en finance au sein d'institutions de premier plan telles que Lehman Brothers, Credit Suisse, BNP Paribas et Lutetia Capital. Sa carrière couvre les marchés américain, britannique et européen, où il a développé une forte expertise en finance d'entreprise, marchés de capitaux et private equity. Il dirige NEORIA Advisory et supervise l'ensemble des missions du cabinet.</p>
         </div>
       </article>
@@ -299,6 +277,6 @@
     <p>© <span id="year"></span> NEORIA Advisory — Expertise comptable & commissariat aux comptes. Tous droits réservés.</p>
   </div>
 </footer>
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>
