@@ -1,233 +1,33 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulateur plafond épargne retraite TNS – NEORIA Advisory</title>
-<meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Accès réservé – NEORIA Advisory</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--g:#152a4e;--lime:#f1e4cc;--coral:#c39a5f;--bg:#fff;--ink:#1c2431;--mut:#5c6675;--line:#e7e9ee;--card:#f7f8fa;--ok:#1f6b4f}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.08;margin:0}
-.w{max-width:1240px;margin:0 auto;padding:0 20px}
-body>header{margin:0}
-.num{font-variant-numeric:tabular-nums}
-pre,.scroll{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head><body>
-
-<style>
-header{background:var(--g);color:#fff;padding:26px 0 28px;border-radius:4px}
-header h1{font-size:clamp(28px,4.5vw,44px);max-width:20ch}
-header p{color:var(--lime);margin:10px 0 0;max-width:68ch}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:rgba(230,245,200,.25);margin-top:24px;border-top:1px solid rgba(230,245,200,.35)}
-.kp div{background:var(--g);padding:14px 16px 4px 0}
-.kp b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 'Cormorant Garamond',Georgia,serif}
-.kp span{font-size:13px;color:var(--lime)}
-.kp em{font-style:normal;font-size:13px;display:block;color:#cfe3d8}
-#verdict{margin-top:18px;padding:12px 16px;background:var(--lime);color:#0c2b24;font-weight:600;border-radius:4px}
-#verdict.bad{background:#f3d5cf;color:#5a1a10}
-</style>
-<header><div class="w">
-<h1>Votre plafond épargne retraite en un coup d'œil</h1>
-<p>Saisissez la liasse 2035, la déclaration 2042 et l'avis d'imposition. Le simulateur recalcule ce qui aurait dû être déclaré et ce qu'on peut encore verser.</p>
-<div class="kp num">
-<div><span>Case 6OS correcte</span><b id="k6os">–</b><em id="k6osd"></em></div>
-<div><span>Plafond calculé de l'année</span><b id="kplaf">–</b><em id="kplafd"></em></div>
-<div><span>Plafond pour les versements suivants</span><b id="kdisp">–</b><em id="kdispd"></em></div>
-<div><span>Économie d'impôt du versement</span><b id="keco">–</b><em id="kecod"></em></div>
-</div>
-<div id="verdict">–</div>
-</div></header>
-
-<style>
-main{padding:28px 0 10px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-@media(min-width:980px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-fieldset{border:0;border-top:2px solid var(--g);margin:0 0 22px;padding:12px 0 0}
-legend{font:700 19px 'Cormorant Garamond',Georgia,serif;padding:0 10px 0 0;color:var(--g)}
-.src{font-size:13px;color:var(--mut);margin:0 0 10px}
-.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.f label{font-size:15px}.f small{display:block;color:var(--mut);font-size:13px}
-input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);text-align:right}
-select{text-align:left}
-input:focus,select:focus,button:focus{outline:3px solid var(--coral);outline-offset:1px}
-.tag{font-size:13px;color:var(--mut);margin:-6px 0 14px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
-button.alt{background:transparent;color:var(--g);border-color:currentColor}
-</style>
-<main><div class="w grid">
-<form id="frm" autocomplete="off">
-<p class="tag">Pré-rempli avec un exemple. Remplacez par les chiffres de votre liasse, de votre déclaration et de votre avis d'imposition.</p>
-
-<fieldset><legend>1. Année et PASS</legend>
-<div class="f"><label for="an">Année des revenus<small>exercice de la 2035 et de la 2042</small></label><select id="an"><option>2023</option><option>2024</option><option selected>2025</option><option>2026</option></select></div>
-<div class="f"><label for="pss">PASS de l'année<small>rempli selon l'année, modifiable</small></label><input id="pss" inputmode="decimal" value="47100"></div>
-</fieldset>
-
-<fieldset><legend>2. Liasse 2035</legend>
-<p class="src">Annexe 2035-B ligne CP, annexe 2035-A cadre « Charges sociales personnelles ».</p>
-<div class="f"><label for="cp">Bénéfice imposable<small>ligne CP, = case 5QC</small></label><input id="cp" inputmode="decimal" value="216750"></div>
-<div class="f"><label for="bu">Cotisations facultatives PER<small>ligne BU (PER, art. 154 bis)</small></label><input id="bu" inputmode="decimal" value="42500"></div>
-<div class="f"><label for="bz">Cotisations facultatives Madelin<small>ligne BZ, total</small></label><input id="bz" inputmode="decimal" value="11255"></div>
-<div class="f"><label for="mr">dont Madelin retraite<small>le reste est prévoyance / santé</small></label><input id="mr" inputmode="decimal" value="0"></div>
-</fieldset>
-
-<fieldset><legend>3. Déclaration 2042</legend>
-<div class="f"><label for="d6os">Case 6OS déclarée<small>montant saisi dans la déclaration</small></label><input id="d6os" inputmode="decimal" value="25925"></div>
-<div class="f"><label for="q6">Case 6QS<small>cotisations retraite d'entreprise (art. 83, PERO, abondement)</small></label><input id="q6" inputmode="decimal" value="0"></div>
-<div class="f"><label for="sal">Salaires nets imposables<small>après abattement de 10 %, si activité salariée en plus</small></label><input id="sal" inputmode="decimal" value="0"></div>
-</fieldset>
-
-<fieldset><legend>4. Avis d'imposition</legend>
-<p class="src">Cadre « Plafond épargne retraite » de l'avis reçu l'année suivante.</p>
-<div class="f"><label for="r1" id="lr1">Plafond non utilisé, revenus N-2</label><input id="r1" inputmode="decimal" value="17105"></div>
-<div class="f"><label for="r2" id="lr2">Plafond non utilisé, revenus N-1</label><input id="r2" inputmode="decimal" value="3395"></div>
-<div class="f"><label for="r3" id="lr3">Plafond non utilisé, revenus N</label><input id="r3" inputmode="decimal" value="0"></div>
-<div class="f"><label for="ac" id="lac">Plafond calculé sur les revenus N</label><input id="ac" inputmode="decimal" value="0"></div>
-</fieldset>
-
-<fieldset><legend>5. Versement envisagé</legend>
-<div class="f"><label for="v">Versement sur un PER individuel<small>déduit du revenu global (case 6NS)</small></label><input id="v" inputmode="decimal" value="20500"></div>
-<div class="f"><label for="tmi">Tranche marginale d'imposition</label><select id="tmi"><option value="0">0 %</option><option value="11">11 %</option><option value="30">30 %</option><option value="41">41 %</option><option value="45" selected>45 %</option></select></div>
-</fieldset>
-<button type="button" id="rst" class="alt">Revenir à l'exemple</button>
-</form>
-
-<style>
-.res h2{font-size:24px;margin:0 0 6px}
-.res .src{margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--g)}
-td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.r,th.r{text-align:right;white-space:nowrap}
-tr.sec td{background:var(--card);font-weight:600;color:var(--g);border-bottom:0;padding-top:14px}
-tr.key td{font-weight:700}
-.fx{font-size:13px;color:var(--mut)}
-.warn{color:#a3362a;font-weight:600}
-.okc{color:var(--ok);font-weight:600}
-
-</style>
-<section class="res">
-<h2>Calculs détaillés</h2>
-<p class="src">Art. 154 bis et 163 quatervicies du CGI, BOI-IR-BASE-20-50-20 § 340-350. Montants arrondis à l'euro.</p>
-<table class="stack num"><thead><tr><th>Étape</th><th>Calcul</th><th class="r">Montant</th></tr></thead><tbody id="tb"></tbody></table>
-</section>
-</div></main>
-
-<style>
-.rec{border-top:2px solid var(--g);padding:24px 0 40px}
-.rec h2{font-size:24px}
-.rec pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;font:14.5px/1.6 Inter,sans-serif;margin:12px 0}
-.rec .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.nt{font-size:13px;color:var(--mut);max-width:80ch}
-</style>
-<section class="rec"><div class="w">
-<div class="row"><h2>Texte de réclamation</h2><button type="button" id="cpy">Copier le texte</button><span id="cpst" class="nt" aria-live="polite"></span></div>
-<p class="nt">À envoyer au service des impôts des particuliers (SIP), par la messagerie sécurisée de l'espace particulier : « Je signale une erreur sur le montant de mon impôt ». Joindre la 2035-A et les attestations fiscales des contrats.</p>
-<pre id="txt"></pre>
-<p class="nt">Simulation indicative. Le plafond 154 bis est calculé sur le bénéfice avant déduction des cotisations facultatives ; la fraction de 15 % exclue de la case 6OS est calculée sur le bénéfice après déduction (BOI-IR-BASE-20-50-20 § 340). Les plafonds non utilisés se reportent sur les 5 années suivantes. La mutualisation des plafonds entre conjoints (case 6QR) n'est pas prise en compte. L'économie d'impôt suppose que tout le montant déduit reste dans la même tranche.</p>
-</div></section>
-
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;color:#1c2431;background:#fff}
+.g{max-width:420px;margin:0 auto;padding:56px 24px;text-align:center}
+.g img{height:64px;margin-bottom:18px}
+h1{font:600 28px 'Cormorant Garamond',Georgia,serif;color:#152a4e;margin:0 0 8px}
+p{color:#5c6675;margin:0 0 22px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid #d5d9e0;border-radius:3px}
+input:focus,button:focus{outline:2px solid #c39a5f;outline-offset:1px}
+button{font:500 15px Inter,sans-serif;padding:0 20px;border:0;border-radius:3px;background:#152a4e;color:#fff;cursor:pointer;min-height:46px}
+#e{color:#a3362a;font-size:14px;min-height:22px;margin-top:10px}
+</style></head><body>
+<div class="g"><img src="../assets/logo.png" alt="NEORIA Advisory"><h1>Accès réservé</h1><p>Ce simulateur est réservé aux clients de NEORIA Advisory. Saisissez le mot de passe communiqué par le cabinet.</p>
+<form id="f"><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required><button>Accéder</button></form><div id="e" role="status"></div></div>
 <script>
-{
-const PASS={2023:43992,2024:46368,2025:47100,2026:48060};
-const $=i=>document.getElementById(i);
-const n=i=>{const x=parseFloat(String($(i).value).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
-const R=x=>Math.round(x);
-const e=x=>R(x).toLocaleString('fr-FR')+' €';
-const DEF={};document.querySelectorAll('#frm input,#frm select').forEach(x=>DEF[x.id]=x.value);
-
-function calc(){
-  const N=+$('an').value,P=n("pss"),P8=8*P;
-  ['r1','r2','r3'].forEach((k,i)=>$('l'+k).textContent='Plafond non utilisé, revenus '+(N-2+i));
-  $('lac').textContent='Plafond calculé sur les revenus '+N;
-  const cp=n('cp'),bu=n('bu'),bz=n('bz'),mr=Math.min(n('mr'),bz),ps=bz-mr,d6=n('d6os'),q6=n('q6'),sal=n('sal');
-  const ret=bu+mr, bav=cp+bu+bz;
-  // 154 bis : déductibilité des cotisations retraite du bénéfice
-  const b8=Math.min(bav,P8);
-  const p10=Math.max(.1*b8,.1*P), p15=.15*Math.max(0,b8-P), p154=p10+p15;
-  const retDed=Math.min(ret,p154), exc=Math.max(0,ret-p154);
-  const pPS=Math.min(.0375*bav+.07*P,.03*P8);
-  // 6OS
-  const f15=.15*Math.max(0,Math.min(cp,P8)-P);
-  const o6=Math.max(0,retDed-f15);
-  // 163 quatervicies
-  const rp=cp+sal, A=Math.max(.1*Math.min(rp,P8),.1*P);
-  const pl=Math.max(0,A-R(o6)-q6), plD=Math.max(0,A-d6-q6);
-  const rel=n('r1')+n('r2')+n('r3');
-  const disp=rel+pl, dispAvis=rel+n('ac');
-  const v=n('v'),t=+$('tmi').value/100;
-  const ded=Math.min(v,disp), dedA=Math.min(v,dispAvis), eco=ded*t;
-  const gain=R(pl)-R(n('ac'));
-
-  $('k6os').textContent=e(o6);
-  $('k6osd').textContent='déclarée : '+e(d6)+(R(o6)===R(d6)?' — conforme':' — écart '+(R(o6)-R(d6)>0?'+':'')+(R(o6)-R(d6)).toLocaleString('fr-FR')+' €');
-  $('kplaf').textContent=e(pl);$('kplafd').textContent='sur l\'avis : '+e(n('ac'));
-  $('kdisp').textContent=e(disp);$('kdispd').textContent='versements '+(N+1)+' · avis : '+e(dispAvis);
-  $('keco').textContent=e(eco);$('kecod').textContent='déduit '+e(ded)+(v>ded?' · '+e(v-ded)+' non déductibles':'');
-  const vd=$('verdict');
-  if(exc>0){vd.className='bad';vd.textContent='Attention : '+e(exc)+' de cotisations retraite dépassent le plafond 154 bis et n\'étaient pas déductibles du bénéfice.'}
-  else if(gain>0){vd.className='';vd.textContent='Réclamation utile : le plafond '+N+' passe de '+e(n('ac'))+' à '+e(pl)+', soit '+e(gain)+' de déduction en plus (≈ '+e(gain*t)+' d\'impôt).'}
-  else if(gain<0){vd.className='bad';vd.textContent='Le plafond recalculé ('+e(pl)+') est inférieur à celui de l\'avis ('+e(n('ac'))+') : ne pas réclamer, vérifier les données.'}
-  else{vd.className='';vd.textContent='Aucune incidence sur le plafond : '+(R(o6)!==R(d6)?'l\'écart sur la case 6OS ne change pas le plafond, une réclamation n\'apporterait rien.':'la déclaration est cohérente.')}
-
-  const rows=[
-   ['s','A. Déductibilité des cotisations du bénéfice (art. 154 bis)'],
-   ['Bénéfice avant cotisations facultatives','CP + BU + BZ = '+e(cp)+' + '+e(bu)+' + '+e(bz),bav],
-   ['Limite 10 %','10 % × min(bénéfice ; 8 PASS = '+e(P8)+'), mini 10 % PASS',p10],
-   ['Supplément 15 %','15 % × (bénéfice plafonné − 1 PASS)',p15],
-   ['k','Plafond retraite 154 bis','10 % + 15 %',p154],
-   ['Cotisations retraite déduites','PER (BU) + Madelin retraite = '+e(bu)+' + '+e(mr),ret],
-   ['Contrôle',exc>0?'<span class="warn">Excédent non déductible</span>':'<span class="okc">Dans la limite</span>',exc>0?exc:null],
-   ['Plafond prévoyance / santé','min(3,75 % × bénéfice + 7 % PASS ; 3 % × 8 PASS) — Madelin hors retraite : '+e(ps),pPS],
-   ['s','B. Case 6OS'],
-   ['Fraction de 15 % exclue','15 % × (min(CP ; 8 PASS) − PASS) = 15 % × ('+e(Math.min(cp,P8))+' − '+e(P)+') · bénéfice après déduction (§ 340)',f15],
-   ['k','Case 6OS correcte','cotisations retraite déductibles − fraction 15 %, mini 0',o6],
-   ['Case 6OS déclarée','',d6],
-   ['s','C. Plafond épargne retraite '+N+' (art. 163 quatervicies)'],
-   ['Revenus professionnels','bénéfice CP + salaires nets',rp],
-   ['Plafond brut','max(10 % × min(revenus ; 8 PASS) ; 10 % PASS)',A],
-   ['À déduire','case 6OS + case 6QS = '+e(o6)+' + '+e(q6),R(o6)+q6],
-   ['k','Plafond calculé '+N,'plafond brut − 6OS − 6QS, mini 0',pl],
-   ['Avec la 6OS déclarée','plafond brut − '+e(d6)+' − 6QS',plD],
-   ['Sur l\'avis','',n('ac')],
-   ['s','D. Plafond pour les versements '+(N+1)],
-   ['Plafonds non utilisés','revenus '+(N-2)+' + '+(N-1)+' + '+N,rel],
-   ['k','Plafond disponible recalculé','reliquats + plafond '+N,disp],
-   ['Plafond disponible selon l\'avis','reliquats + plafond de l\'avis',dispAvis],
-   ['s','E. Versement envisagé'],
-   ['Versement','',v],
-   ['Déductible (plafond recalculé)','min(versement ; plafond disponible)',ded],
-   ['Déductible (plafond de l\'avis)','si la réclamation n\'aboutit pas',dedA],
-   ['k','Économie d\'impôt','déductible × TMI '+R(t*100)+' %',eco],
-  ];
-  $('tb').innerHTML=rows.map(r=>r[0]==='s'?`<tr class="sec"><td colspan="3">${r[1]}</td></tr>`:r[0]==='k'?`<tr class="key"><td>${r[1]}</td><td class="fx">${r[2]}</td><td class="r">${e(r[3])}</td></tr>`:`<tr><td>${r[0]}</td><td class="fx">${r[1]}</td><td class="r">${r[2]==null?'':e(r[2])}</td></tr>`).join('');
-
-  $('txt').textContent=`Objet : Rectification case 6OS – déclaration des revenus ${N}
-
-Madame, Monsieur,
-
-J'ai déclaré en case 6OS un montant de ${e(d6)}. Le montant correct est de ${e(o6)}.
-
-Les cotisations retraite versées en ${N} et déduites de mon bénéfice non commercial s'élèvent à ${e(ret)} (2035-A : PER ligne BU ${e(bu)}${mr?', Madelin retraite '+e(mr):''})${ps>0?'. Les cotisations Madelin de prévoyance et de santé ('+e(ps)+') n\'entrent pas dans ce calcul':''}. Conformément à l'article 163 quatervicies du CGI et au BOI-IR-BASE-20-50-20 (§ 340-350), la fraction de 15 % du bénéfice compris entre 1 et 8 PASS n'est pas retenue : 15 % × (${e(Math.min(cp,P8))} − ${e(P)}) = ${e(f15)}. Le montant à retenir en case 6OS est donc de ${e(retDed)} − ${e(f15)} = ${e(o6)}.
-
-Cette correction ne modifie pas l'impôt dû au titre de ${N}. Elle porte le plafond épargne retraite calculé sur les revenus ${N} de ${e(n('ac'))} à ${e(pl)}. Je vous remercie de bien vouloir rectifier le plafond figurant sur mon avis d'impôt ${N+1}.
-
-Pièces jointes : déclaration 2035-A, attestations fiscales ${N} des contrats.
-
-Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.`;
-}
-$('an').addEventListener('change',()=>{$("pss").value=PASS[$('an').value];calc()});
-$('frm').addEventListener('input',calc);
-$('frm').addEventListener('change',calc);
-$('rst').addEventListener('click',()=>{for(const k in DEF)$(k).value=DEF[k];calc()});
-$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpst').textContent='Texte copié.'}catch(_){$('cpst').textContent='Copie refusée : sélectionnez le texte à la main.'}});
-calc();
-}
-</script>
-<script>(function(){function h(){parent.postMessage({neoriaH:document.documentElement.scrollHeight,id:'tns'},'*')}new ResizeObserver(h).observe(document.body);addEventListener('load',h)})();</script>
-</body></html>
+(function(){
+var D={d:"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",i:"rzQWolKKy8lkRww0",s:"bmVvcmlhLXNpbXUtMjAyNg==",n:250000,id:"tns"};
+function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function u(a){var s='';new Uint8Array(a).forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}
+function h(){try{parent.postMessage({neoriaH:document.documentElement.scrollHeight,id:D.id},'*')}catch(e){}}
+async function open(raw){var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);var p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(D.i)},k,b(D.d));var t=new TextDecoder().decode(p);document.open();document.write(t);document.close()}
+async function derive(pw){var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',salt:b(D.s),iterations:D.n,hash:'SHA-256'},m,256)}
+var saved=null;try{saved=sessionStorage.getItem('neoriaKey')}catch(e){}
+if(saved){open(b(saved)).catch(function(){try{sessionStorage.removeItem('neoriaKey')}catch(e){}h()})}else h();
+document.getElementById('f').addEventListener('submit',async function(ev){ev.preventDefault();var e=document.getElementById('e');e.textContent='Vérification…';
+try{var raw=await derive(document.getElementById('pw').value);await open(raw);try{sessionStorage.setItem('neoriaKey',u(raw))}catch(x){}}catch(x){e.textContent='Mot de passe incorrect.'}});
+addEventListener('load',h);
+})();
+</script></body></html>
