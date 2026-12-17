@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur PER – NEORIA Advisory</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--navy:#152a4e;--ink:#5c6675;--bg:#ffffff;--line:#e7e9ee;--gold:#8f6a35;--blue:#152a4e;--teal:#c39a5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+h1,h2,.num{font-family:'Cormorant Garamond',Georgia,serif;color:var(--navy);margin:0;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:8px 24px 40px}
+h1{font-size:36px;line-height:1.15}
+.sub{margin:8px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 24px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:13px;color:var(--ink)}
+.f input,.f select{font:inherit;font-size:18px;color:var(--navy);padding:6px 0;border:0;border-bottom:1.5px solid var(--line);background:transparent;border-radius:0;width:100%;min-width:0}
+.f input:focus,.f select:focus{outline:none;border-bottom-color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:28px}
+.seg{display:inline-flex;border:1.5px solid var(--navy)}
+.btn{font:inherit;font-weight:600;padding:10px 22px;min-height:44px;border:1.5px solid var(--gold);background:var(--gold);color:#fff;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.bar .hint{margin:0}
+.seg button{font:inherit;font-weight:600;padding:10px 22px;border:0;background:transparent;color:var(--navy);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#ffffff}
+.seg button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+details{margin-top:20px}
+summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:14px}
+details .grid{margin-top:16px}
+.hint{font-size:13px;margin-top:10px}
+</style>
+<div class="wrap">
+
+<img id="logo" src="../assets/logo.png" alt="" hidden>
+<p class="sub">Ajustez les champs, tout se recalcule. Les valeurs de départ sont un exemple.</p>
+
+<div class="grid">
+<div class="f"><label for="cli">Client (facultatif)</label><input id="cli" type="text" placeholder="Nom pour le PDF" maxlength="60"></div>
+<div class="f"><label for="age">Âge</label><input id="age" type="number" value="45" min="18" max="75"></div>
+<div class="f"><label for="ret">Départ à la retraite</label><input id="ret" type="number" value="64" min="50" max="75"></div>
+<div class="f"><label for="rev">Revenu net imposable du foyer avant déduction PER (€/an)</label><input id="rev" type="number" value="90000" min="0" step="1000"></div>
+<div class="f"><label for="nbe">Enfants à charge (nombre)</label><input id="nbe" type="number" value="0" min="0" max="10" step="1"></div>
+<div class="f"><label for="enf">Nombre de parts (saisie manuelle, vide = calcul automatique)</label><input id="enf" type="number" value="" placeholder="auto" min="1" max="10" step="0.25"></div>
+<div class="f"><label for="tf">Taux d’économie forcé (%, vide = barème réel)</label><input id="tf" type="number" value="" placeholder="barème" min="0" max="45" step="1"></div>
+<div class="f"><label for="sit">Personnes dans le foyer</label><select id="sit"><option value="1" selected>1 personne</option><option value="2">2 personnes (couple marié ou pacsé)</option></select></div>
+<div class="f"><label for="rel">Plafonds non utilisés des 3 années précédentes (€)</label><input id="rel" type="number" value="0" min="0" step="100"></div>
+<div class="f"><label for="sta">Statut professionnel</label><select id="sta"><option value="sal" selected>Salarié</option><option value="tns">TNS au réel (10 % + 15 %)</option><option value="mic">TNS en micro-BNC (10 % seulement)</option></select></div>
+<div class="f" id="benw" hidden><label for="ben">Bénéfice professionnel N-1 (€)</label><input id="ben" type="number" value="120000" min="0" step="1000"></div>
+<div class="f"><label for="pla">Plafond de l’année en cours (€)</label><input id="pla" type="number" value="8000" min="0" step="100"></div>
+<div class="f"><label for="dej">Déjà versé au PER cette année (€)</label><input id="dej" type="number" value="0" min="0" step="100"></div>
+<div class="f"><label for="pen">Revenu du foyer à la retraite (€/an)</label><input id="pen" type="number" value="36000" min="0" step="1000"></div>
+<div class="f"><label for="ini">Versement initial (€)</label><input id="ini" type="number" value="5000" min="0" step="500"></div>
+<div class="f"><label for="men">Versement mensuel (€)</label><input id="men" type="number" value="300" min="0" step="50"></div>
+<p class="note" id="plaf" style="grid-column:1/-1;margin:0"></p>
+</div>
+<div class="bar"><div class="seg" role="group" aria-label="Profil de gestion" id="prof">
+<button type="button" data-p="0" aria-pressed="false">Prudent</button>
+<button type="button" data-p="1" aria-pressed="true">Équilibré</button>
+<button type="button" data-p="2" aria-pressed="false">Dynamique</button>
+</div><button type="button" id="pdf" class="btn">Générer le PDF</button><span id="pdfmsg" class="hint" role="status"></span></div>
+
+<details><summary>Hypothèses avancées</summary>
+<div class="grid">
+<div class="f"><label for="base">Performances</label><select id="base"><option value="dkco" selected>Hypothèses par défaut</option><option value="afg">Historique 15 ans (AFG)</option><option value="gv">Année 2025 (GVfM, 20 ans)</option><option value="own">Personnalisées</option></select></div>
+<div class="f"><label for="r0">Prudent (%/an)</label><input id="r0" type="number" step="0.1" value="3.7"></div>
+<div class="f"><label for="r1">Équilibré (%/an)</label><input id="r1" type="number" step="0.1" value="4.8"></div>
+<div class="f"><label for="r2">Dynamique (%/an)</label><input id="r2" type="number" step="0.1" value="7.1"></div>
+<div class="f"><label for="bar">Barème de l’impôt</label><select id="bar"><option value="a27" selected>2027, revenus 2026 (projet, non voté)</option><option value="a26">2026, revenus 2025 (en vigueur)</option></select></div>
+<div class="f"><label for="rw">Rendement pendant le retrait (%/an, vide = taux du profil)</label><input id="rw" type="number" step="0.1" value="" placeholder="profil"></div>
+<div class="f"><label for="esp">Espérance de vie (âge)</label><input id="esp" type="number" value="87" min="65" max="110"></div>
+<div class="f"><label for="xa">Âge de sortie anticipée</label><input id="xa" type="number" value="55" min="18" max="75"></div>
+<div class="f"><label for="cv">Conversion en rente (%/an)</label><input id="cv" type="number" step="0.1" value="5.0"></div>
+</div>
+<p class="hint">Plafond annuel et plafonds non utilisés : voir l’avis d’impôt, rubrique « Plafond épargne retraite ». Revenu à la retraite : pensions du foyer après abattement de 10 %. Taux de conversion en rente : hypothèse, à confirmer avec l’assureur.</p>
+</details>
+</div>
+<style>
+.res{max-width:900px;margin:0 auto;padding:0 24px 64px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;border-top:1.5px solid var(--navy);padding-top:28px}
+.k .l{font-size:14px}
+.k .num{font-size:44px;line-height:1.1;margin:6px 0 4px}
+.k .s{font-size:14px}
+.res h2{font-size:22px;margin:56px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px;color:var(--navy)}
+th,td{text-align:left;padding:12px 8px 12px 0;border-bottom:1px solid var(--line);font-weight:400}
+th{font-size:13px;color:var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;padding-right:0;padding-left:8px}
+tr.sel td{font-weight:600}
+.tw{overflow-x:auto}
+svg text{font-family:Inter,Arial,sans-serif}
+.legend{display:flex;gap:18px;font-size:13px;margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.note{font-size:13px;margin-top:12px}
+.res ul{margin:8px 0 0;padding-left:20px}
+</style>
+<div class="res">
+<div class="kpis" id="kpis"></div>
+
+<h2>Simulation d’imposition</h2>
+<p id="taxintro"></p>
+<div class="tw"><table id="tax"></table></div>
+<p class="note" id="taxnote"></p>
+<h2>Évolution du capital et de l’économie d’impôt</h2>
+<div class="legend"><span><i style="background:var(--blue)"></i>Versements</span><span><i style="background:var(--teal)"></i>Gains</span><span><i style="background:repeating-linear-gradient(45deg,#2E7D5B 0 2px,#fff 2px 4px);border:1px solid #2E7D5B"></i>Économie d’impôt cumulée</span></div>
+<div id="chart"></div>
+
+<h2>Les trois profils</h2>
+<div class="tw"><table id="cmp"></table></div>
+<p class="note">TRI implicite : rendement annuel de l’opération, versements et économie d’impôt compris, avant fiscalité de sortie.</p>
+
+<h2>À la retraite : en une fois ou fractionné</h2>
+<p id="retintro"></p>
+<div class="tw"><table id="ret"></table></div>
+<p class="note" id="retsum" style="font-weight:600;color:var(--navy)"></p>
+<p class="note" id="retnote"></p>
+
+<h2>Capital ou rente ?</h2>
+<p id="crintro"></p>
+<div class="tw"><table id="cr"></table></div>
+<p class="note" id="crsum" style="font-weight:600;color:var(--navy)"></p>
+<p class="note" id="crnote"></p>
+
+<h2>Si vous sortez avant la retraite</h2>
+<p id="exintro"></p>
+<div class="tw"><table id="exit"></table></div>
+<p class="note" id="exnote"></p>
+<details><summary>Les 7 cas de déblocage anticipé</summary>
+<ul>
+<li>Achat de la résidence principale</li>
+<li>Décès du conjoint ou du partenaire de PACS</li>
+<li>Invalidité du titulaire, de son conjoint ou d’un enfant</li>
+<li>Fin des droits au chômage</li>
+<li>Surendettement du titulaire</li>
+<li>Liquidation judiciaire d’un non-salarié</li>
+<li>Enfant à charge gravement malade, handicapé ou accidenté (depuis le 14 juin 2026)</li>
+</ul></details>
+
+<p class="note" id="fn" style="margin-top:48px"></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var BARS={a27:{t:[[11844,0],[30200,.11],[86353,.30],[185737,.41],[Infinity,.45]],qf:1845,lab:'Barème 2027 (revenus 2026), projet de loi de finances non voté à ce jour, tranches relevées de 2,1 %'},a26:{t:[[11600,0],[29579,.11],[84577,.30],[181917,.41],[Infinity,.45]],qf:1807,lab:'Barème 2026 (revenus 2025), en vigueur'}};
+var GAINS=.314,PS=.186;
+function cur(){return BARS[$('bar').value]||BARS.a27}
+var $=function(i){return document.getElementById(i)};
+var eur=function(x){return Math.round(x).toLocaleString('fr-FR')+' €'};
+var pct=function(x){return (x*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %'};
+var tp=function(v){return isNaN(v)?'—':(v*100).toFixed(2).replace('.',',')+' %'};
+var names=['Prudent','Équilibré','Dynamique'];
+var presets={dkco:[3.7,4.8,7.1],afg:[2.3,3.9,5.3],gv:[4.75,6.10,6.50]};
+var prof=1;
+function perPart(q){var B=cur().t,t=0,lo=0;for(var i=0;i<B.length;i++){var hi=B[i][0];if(q>lo)t+=(Math.min(q,hi)-lo)*B[i][1];lo=hi}return t}
+function marg(q){var B=cur().t,r=0,lo=0;for(var i=0;i<B.length;i++){if(q>lo)r=B[i][1];lo=B[i][0]}return r}
+function ir(R,base,parts){R=Math.max(R,0);var t1=parts*perPart(R/parts);if(parts>base){var t0=base*perPart(R/base);return Math.max(t1,t0-(parts-base)/0.5*cur().qf)}return t1}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0}
+function growth(rate,n,ini,m){var out=[],mi=Math.pow(1+rate,1/12)-1;for(var y=0;y<=n;y++){var f=ini*Math.pow(1+rate,y);if(m>0)f+=mi>0?m*(Math.pow(1+mi,12*y)-1)/mi:m*12*y;out.push(f)}return out}
+function plaf(){var tns=$('sta').value!=='sal',PA=47100,pla=num('pla'),B=0,t10=0,t15=0;
+if(tns){B=Math.min(num('ben'),8*PA);t10=.1*B;t15=$('sta').value==='tns'?.15*Math.max(B-PA,0):0;pla=Math.max(.1*PA,t10+t15);$('pla').value=Math.round(pla);$('pla').readOnly=true}else $('pla').readOnly=false;
+$('benw').hidden=!tns;var rel=num('rel'),dej=num('dej');return {tns:tns,pla:pla,rel:rel,dej:dej,t10:t10,t15:t15,ceil:Math.max(rel+pla-dej,0)}}
+function calc(){
+var n=Math.max(0,Math.round(num('ret')-num('age')));
+var base=parseFloat($('sit').value),kid=Math.max(Math.round(num('nbe')),0),man=num('enf'),parts=man>0?man:base+Math.min(kid,2)*.5+Math.max(kid-2,0);
+var PL=plaf(),R=Math.max(num('rev')-PL.dej,0),pla=PL.pla,rel=PL.rel,ini=num('ini'),m=num('men');
+var d1=Math.min(ini+12*m,PL.ceil),d2=Math.min(12*m,pla);
+var tfv=parseFloat($('tf').value),fo=isFinite(tfv)&&tfv>0?tfv/100:0;
+var tax0=ir(R,base,parts),e1=fo?d1*fo:tax0-ir(R-d1,base,parts),e2=n>1?(fo?d2*fo:tax0-ir(R-d2,base,parts)):0;
+var eco=e1+Math.max(n-1,0)*e2,ded=d1+Math.max(n-1,0)*d2,vers=ini+12*m*n;
+var rates=[num('r0'),num('r1'),num('r2')].map(function(x){return x/100});
+var res=rates.map(function(r){var s=growth(r,n,ini,m);return {s:s,cap:s[n],gain:s[n]-vers}});
+var sav=[];for(var y=0;y<=n;y++)sav.push(e1+Math.max(y-1,0)*e2);
+return {fo:fo,n:n,sav:sav,R:R,base:base,parts:parts,tax0:tax0,e1:e1,e2:e2,d1:d1,d2:d2,eco:eco,ded:ded,vers:vers,res:res,cv:num('cv')/100,ini:ini,m:m}
+}
+var last=null;
+function render(){
+var c=calc(),p=c.res[prof],eff=c.vers-c.eco;last={c:c,p:p,eff:eff,prof:prof};
+var tm=function(x){var r=(ir(Math.max(x,0),c.base,c.parts)-ir(Math.max(x-100,0),c.base,c.parts))/100,T=[0,.11,.3,.41,.45],b=0;T.forEach(function(t){if(Math.abs(t-r)<Math.abs(b-r))b=t});return b};
+
+function tdet(R){R=Math.max(R,0);var B=cur().t,q=R/c.parts,lo=0,sl=[],sum=0;for(var i=0;i<B.length;i++){var hi=B[i][0],part=Math.max(0,Math.min(q,hi)-lo);sl.push({b:part*c.parts,t:part*c.parts*B[i][1]});sum+=part*c.parts*B[i][1];lo=hi}
+var t0=c.base*perPart(R/c.base),cap=(c.parts-c.base)/0.5*cur().qf,fin=sum,bind=false;if(c.parts>c.base&&t0-cap>sum){fin=t0-cap;bind=true}return {sl:sl,sum:sum,fin:fin,bind:bind,adj:fin-sum}}
+var Rp=Math.max(c.R-c.d1,0),A0=tdet(c.R),A1=tdet(Rp),Bt=cur().t;
+var tr=Bt.map(function(b,i){var lo2=i?Bt[i-1][0]:0;return pct(b[1])+' · '+(i===0?'jusqu’à '+eur(b[0]):b[0]===Infinity?'au-delà de '+eur(lo2):'de '+eur(lo2)+' à '+eur(b[0]))});
+var taxH=['Tranche (par part)','Revenu taxé sans PER','Impôt sans PER','Revenu taxé avec PER','Impôt avec PER'];
+var taxR=tr.map(function(t,i){return [t,eur(A0.sl[i].b),eur(A0.sl[i].t),eur(A1.sl[i].b),eur(A1.sl[i].t)]});
+taxR.push(['Impôt avant plafonnement','','**'+eur(A0.sum),'','**'+eur(A1.sum)]);
+taxR.push(['Plafonnement du quotient familial','',A0.bind?'+ '+eur(A0.adj):'—','',A1.bind?'+ '+eur(A1.adj):'—']);
+taxR.push(['Impôt à payer','','**'+eur(A0.fin),'','**'+eur(A1.fin)]);
+taxR.push(['Taux moyen d’imposition','',pct(c.R>0?A0.fin/c.R:0),'',pct(Rp>0?A1.fin/Rp:0)]);
+var taxIntro='Foyer de '+String(c.parts).replace('.',',')+' part'+(c.parts>1?'s':'')+', revenu net imposable de '+eur(c.R)+'. Avec le PER, la déduction de '+eur(c.d1)+' ramène le revenu imposable à '+eur(Rp)+'. '+cur().lab+'.';
+var taxSum='Impôt : '+eur(A0.fin)+' sans PER, '+eur(A1.fin)+' avec PER, soit '+eur(A0.fin-A1.fin)+' d’économie.';
+var taxNote=(A0.bind||A1.bind?'Le plafonnement de l’avantage lié aux parts supplémentaires s’applique : l’impôt retenu est celui calculé sans ces parts, diminué du plafond de l’avantage ('+eur(cur().qf)+' par demi-part). ':'')+'Avant décote, contributions exceptionnelles et crédits d’impôt. Les prélèvements sociaux ne sont pas inclus.';
+if(c.fo){taxH=['Simulation à taux forcé','Montant'];taxR=[['Impôt sans PER (barème)',eur(A0.fin)],['Versement déduit',eur(c.d1)],['Taux d’économie forcé',pct(c.fo)],['Économie d’impôt','− '+eur(c.e1)],['Impôt avec PER',eur(Math.max(A0.fin-c.e1,0))]];taxIntro='Taux forcé : toute la déduction de '+eur(c.d1)+' est comptée à '+pct(c.fo)+', sans tenir compte des tranches réelles du foyer ('+String(c.parts).replace('.',',')+' part'+(c.parts>1?'s':'')+', revenu de '+eur(c.R)+').';taxSum='Économie : '+eur(c.e1)+' ('+pct(c.fo)+' de '+eur(c.d1)+').';taxNote='Pour revenir au calcul par tranches, videz le champ « Taux d’économie forcé ».'}
+var tH='<tr>'+taxH.map(function(t,j){return '<th'+(j?' class="r"':'')+'>'+t+'</th>'}).join('')+'</tr>';
+taxR.forEach(function(r,i){var strong=String(r[2]).indexOf('**')===0||r[0]==='Impôt à payer';tH+='<tr'+(r[0]==='Impôt à payer'?' class="sel"':'')+'>'+r.map(function(t,j){return '<td'+(j?' class="r"':'')+'>'+String(t).replace('**','')+'</td>'}).join('')+'</tr>'});
+$('tax').innerHTML=tH;$('taxintro').textContent=taxIntro;$('taxnote').textContent=taxNote+' '+taxSum;
+var kp=[
+['Économie d’impôt cette année',eur(c.e1),(c.fo?'Déduction de '+eur(c.d1)+' comptée à '+pct(c.fo)+' (taux forcé). Effort réel : '+eur(c.ini+12*c.m-c.e1)+'.':'Déduction de '+eur(c.d1)+' : revenu ramené de '+eur(c.R)+' à '+eur(Math.max(c.R-c.d1,0))+', tranche '+pct(tm(c.R))+' → '+pct(tm(c.R-c.d1))+'. Économie moyenne : '+pct(c.d1>0?c.e1/c.d1:0)+'. Effort réel : '+eur(c.ini+12*c.m-c.e1)+'.')],
+['Capital à '+num('ret')+' ans',eur(p.cap),'Profil '+names[prof].toLowerCase()+', dont '+eur(p.gain)+' de gains'],
+['Rente indicative',eur(p.cap*c.cv/12)+'/mois','Brute, conversion à '+pct(c.cv)]
+];
+$('kpis').innerHTML=kp.map(function(k){return '<div class="k"><div class="l">'+k[0]+'</div><div class="num">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>'}).join('');
+chart(c,p);
+var h='<tr><th>Profil</th><th class="r">Rendement</th><th class="r">Capital</th><th class="r">Gains</th><th class="r">Rente/mois</th><th class="r">TRI implicite</th></tr>';
+c.res.forEach(function(r,i){h+='<tr'+(i===prof?' class="sel"':'')+'><td>'+names[i]+'</td><td class="r">'+pct(num('r'+i)/100)+'</td><td class="r">'+eur(r.cap)+'</td><td class="r">'+eur(r.gain)+'</td><td class="r">'+eur(r.cap*c.cv/12)+'</td><td class="r">'+tp(r.tri=irr([r.cap]))+'</td></tr>'});
+var PL=plaf();$('plaf').textContent='Foyer : '+String(c.parts).replace('.',',')+' part'+(c.parts>1?'s':'')+(num('enf')>0?' (saisie manuelle). ':' ('+num('sit')+' adulte'+(num('sit')>1?'s':'')+(Math.round(num('nbe'))>0?' + '+Math.round(num('nbe'))+' enfant'+(Math.round(num('nbe'))>1?'s':''):'')+', calcul automatique). ')+(PL.tns?'Plafond TNS : 10 % du bénéfice ('+eur(PL.t10)+')'+(PL.t15?' + 15 % de la part entre 1 et 8 PASS ('+eur(PL.t15)+')':' (majoration de 15 % non retenue)')+' = '+eur(PL.pla)+'. ':'')+'Plafond déductible cette année : '+eur(PL.ceil)+' ('+eur(PL.rel)+' reportés + '+eur(PL.pla)+' de l’année'+(PL.dej?' − '+eur(PL.dej)+' déjà versés':'')+'), pour '+(num('sit')>1?'2 personnes, plafonds mutualisés : saisir le total du foyer':'1 personne')+'. Au-delà, le versement n’est pas déductible.'+(PL.dej?' Les versements déjà faits sont retirés du revenu imposable avant le calcul.':'');
+$('cmp').innerHTML=h;
+var dedPart=Math.min(c.ded,c.vers),cap=p.cap,pen=num('pen'),base=c.base,r=num('r'+prof)/100;
+var sd=cap>0?dedPart/cap:0,sg=cap>0?Math.max(p.gain,0)/cap:0;
+var rwv=$('rw').value.trim(),rw=rwv===''?r:num('rw')/100,Xb=Math.max(c.vers-dedPart,0),Gb=Math.max(p.gain,0);
+function irr(fl){var nn=c.n,L=Math.max(nn+fl.length,1),F=[];for(var i=0;i<L;i++)F.push(0);F[0]-=c.ini;for(var y=1;y<=nn;y++)F[y]+=-12*c.m+(y===1?c.e1:c.e2);for(var k=0;k<fl.length;k++)F[nn+k]+=fl[k];
+var f=function(q){var v=0;for(var i=0;i<L;i++)v+=F[i]/Math.pow(1+q,i);return v};var lo=-.5,hi=1;if(f(lo)*f(hi)>0)return NaN;for(var it=0;it<80;it++){var mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}return (lo+hi)/2}
+function simW(N){var an=0;for(var k=0;k<N;k++)an+=Math.pow(1+rw,-k);var P=an>0?cap/an:0;
+var V=cap,D=dedPart,X=Xb,tv=0,tg=0,tot=0,trm=0,fl=[];
+for(var k=0;k<N;k++){var f=V>0?Math.min(P/V,1):0,dv=f*D,t1=ir(pen+dv,base,base)-ir(pen,base,base),t2=f*Math.max(V-D-X,0)*GAINS;tv+=t1;if(dv>0)trm=Math.max(trm,marg((pen+dv)/base));tg+=t2;fl.push(P-t1-t2);tot+=P;D*=1-f;X*=1-f;V=(V-P)*(1+rw)}
+var net=tot-tv-tg;return {N:N,P:P,tr:trm||marg(pen/base),tax:tv+tg,net:net,gain:net-eff,fl:fl,tri:irr(fl)}}
+var rows=[1,3,5,10,15].map(simW);
+var mx=-9,bi=0;rows.forEach(function(x,i){var t=isNaN(x.tri)?-9:x.tri;if(t>mx+.0003){mx=t;bi=i}});
+var sg2=function(d){return (d>=0?'+ ':'− ')+eur(Math.abs(d))};
+var rh=['Durée du retrait','Retrait par an','Tranche atteinte','Impôt total','Net perçu','Gain réel','TRI'];
+var rr=rows.map(function(x,i){return [(x.N===1?'En une fois':x.N+' ans')+(i===bi?' · le plus favorable':''),eur(x.P),pct(x.tr),eur(x.tax),eur(x.net),sg2(x.gain),tp(x.tri)]});
+var t1='<tr>'+rh.map(function(t,j){return '<th'+(j?' class="r"':'')+'>'+t+'</th>'}).join('')+'</tr>';
+rr.forEach(function(row,i){t1+='<tr'+(i===bi?' class="sel"':'')+'>'+row.map(function(t,j){return '<td'+(j?' class="r"':'')+'>'+t+'</td>'}).join('')+'</tr>'});
+$('ret').innerHTML=t1;
+var intro='Capital de '+eur(cap)+' à '+num('ret')+' ans, dont '+eur(dedPart)+' de versements déduits. Chaque retrait ajoute sa part de versements déduits à votre revenu de retraite de '+eur(pen)+' par an : en étalant les retraits, on reste dans une tranche plus basse. Les gains sont taxés à 31,4 %.';
+$('retintro').textContent=intro;
+var sum=bi===0?'Dans ce cas, retirer en une fois donne le meilleur TRI.':'Le plus favorable ici : retirer sur '+rows[bi].N+' ans, avec un TRI de '+tp(rows[bi].tri)+' contre '+tp(rows[0].tri)+' en une fois, et une tranche de '+pct(rows[bi].tr)+' au lieu de '+pct(rows[0].tr)+'.';
+$('retsum').textContent=sum;
+var rn='Gain réel = net perçu moins l’effort réel ('+eur(eff)+' : versements moins impôt économisé). Le TRI est le rendement annuel de l’ensemble de l’opération : versements, économie d’impôt et retraits nets. Le capital non retiré est supposé rémunéré à '+pct(rw)+' par an (réglable dans les hypothèses avancées). Chaque retrait contient une part de versements et une part de gains, au prorata du plan. Montants non actualisés.';
+$('retnote').textContent=rn;
+var ageR=num('ret'),esp=num('esp'),H=Math.max(1,Math.round(esp-ageR)),A=cap*c.cv,fr=ageR<50?.7:ageR<60?.5:ageR<70?.4:.3;
+var irR=dedPart>0?ir(pen+A,base,base)-ir(pen,base,base):ir(pen+A*fr,base,base)-ir(pen,base,base),psR=A*fr*PS,netR=A-irR-psR;
+var cs=simW(H),fb=rows[bi];
+var rFl=[];for(var h0=0;h0<H;h0++)rFl.push(netR);var triR=irr(rFl);
+var opts=[{n:'Rente à vie',m:eur(netR/12),tot:netR*H,tri:triR}];
+if(bi>0)opts.push({n:'Capital fractionné sur '+fb.N+' ans',m:eur(fb.net/fb.N/12),tot:fb.net,tri:fb.tri});
+opts.push({n:'Capital en une fois',m:'—',tot:rows[0].net,tri:rows[0].tri});
+var ob=0;opts.forEach(function(x,i){var a1=isNaN(x.tri)?-9:x.tri,a0=isNaN(opts[ob].tri)?-9:opts[ob].tri;if(a1>a0+.0003)ob=i});
+var be=0;for(var h=1;h<=60;h++){if(h*netR>=simW(h).net){be=h;break}}
+var ch=['Option','Net par mois','Total net à '+esp+' ans','Gain réel','TRI'];
+var cr=opts.map(function(x,i){return [x.n+(i===ob?' · le plus favorable':''),x.m,eur(x.tot),sg2(x.tot-eff),tp(x.tri)]});
+var t3='<tr>'+ch.map(function(t,j){return '<th'+(j?' class="r"':'')+'>'+t+'</th>'}).join('')+'</tr>';
+cr.forEach(function(row,i){t3+='<tr'+(i===ob?' class="sel"':'')+'>'+row.map(function(t,j){return '<td'+(j?' class="r"':'')+'>'+t+'</td>'}).join('')+'</tr>'});
+$('cr').innerHTML=t3;
+var crIntro='Rente brute de '+eur(A/12)+' par mois ('+eur(A)+' par an, soit '+pct(c.cv)+' du capital). Elle s’ajoute à votre revenu de retraite de '+eur(pen)+' par an et subit l’impôt au barème, plus des prélèvements sociaux sur '+pct(fr)+' de son montant. Comparaison jusqu’à '+esp+' ans.';
+$('crintro').textContent=crIntro;
+var crSum='Le plus favorable ici : '+opts[ob].n.toLowerCase()+', avec un TRI de '+tp(opts[ob].tri)+' ('+eur(opts[ob].tot)+' nets à '+esp+' ans).'+(be?' La rente dépasse le capital en total net si vous vivez au-delà de '+(ageR+be)+' ans.':' Le capital reste plus avantageux en total net, quelle que soit la durée de vie.');
+$('crsum').textContent=crSum;
+var crNote='La rente garantit un revenu à vie, mais le capital n’est pas transmis. Le capital reste disponible et transmissible. Rente imposée comme une pension, sans abattement supplémentaire de 10 % (plafond supposé déjà atteint par la pension obligatoire). Le capital non retiré est supposé rémunéré à '+pct(rw)+' par an. Montants non actualisés.';
+$('crnote').textContent=crNote;
+var y=Math.min(Math.max(Math.round(num('xa')-num('age')),1),Math.max(c.n,1)),capY=p.s[Math.min(y,c.n)]||0,versY=c.ini+12*c.m*y,dedY=Math.min(versY,c.d1+Math.max(y-1,0)*c.d2),gainY=Math.max(capY-versY,0),savY=c.e1+Math.max(y-1,0)*c.e2,effY=versY-savY;
+var tvRP=ir(c.R+dedY,c.base,c.parts)-ir(c.R,c.base,c.parts);
+var cases=[['Achat de la résidence principale',tvRP+gainY*GAINS],['Accident de la vie (6 cas)',gainY*PS]];
+var eh=['Motif','Capital','Impôt','Net perçu','Gain réel'];
+var er=cases.map(function(x){var net=capY-x[1];return [x[0],eur(capY),eur(x[1]),eur(net),sg2(net-effY)]});
+var t2='<tr>'+eh.map(function(t,j){return '<th'+(j?' class="r"':'')+'>'+t+'</th>'}).join('')+'</tr>';
+er.forEach(function(row){t2+='<tr>'+row.map(function(t,j){return '<td'+(j?' class="r"':'')+'>'+t+'</td>'}).join('')+'</tr>'});
+$('exit').innerHTML=t2;
+var exi='Sortie à '+(num('age')+y)+' ans, après '+y+' an'+(y>1?'s':'')+' de versements : capital de '+eur(capY)+', dont '+eur(versY)+' versés et '+eur(gainY)+' de gains. Effort réel à ce jour : '+eur(effY)+'.';
+$('exintro').textContent=exi;
+var exn='Résidence principale : versements déduits ajoutés à votre revenu actuel ('+eur(c.R)+'), sans abattement de 10 %, sans prélèvements sociaux ; gains à 31,4 %. Accident de la vie : versements exonérés d’impôt, gains à 18,6 % de prélèvements sociaux. Versements non déduits : exonérés.';
+$('exnote').textContent=exn;
+var fn=cur().lab+'. Plafonnement du quotient familial à '+cur().qf.toLocaleString('fr-FR')+' € par demi-part. Barème supposé inchangé à la retraite. Revenu et plafond identiques chaque année, hors décote et contribution sur les hauts revenus. Les performances passées ne préjugent pas des performances futures ; perte en capital possible. Estimation indicative, sans valeur contractuelle ni fiscale.';
+$('fn').textContent=fn;
+last={c:c,p:p,eff:eff,prof:prof,taxH:taxH,taxR:taxR,taxIntro:taxIntro,taxSum:taxSum,taxNote:taxNote,taxBest:c.fo?taxR.length-1:taxR.length-2,retH:rh,retR:rr,retBest:bi,retIntro:intro,retSum:sum,retNote:rn,crH:ch,crR:cr,crBest:ob,crIntro:crIntro,crSum:crSum,crNote:crNote,exH:eh,exR:er,exIntro:exi,exNote:exn,fn:fn};
+}
+function chart(c,p){
+var W=820,H=280,L=60,Bt=30,T=10,n=c.n;if(n<1){$('chart').innerHTML='';return}
+var max=1;p.s.forEach(function(v,i){if(v+c.sav[i]>max)max=v+c.sav[i]});
+var step=Math.pow(10,Math.floor(Math.log10(max))),nm=max/step;step*=nm>5?2:nm>2?1:.5;var top=Math.ceil(max/step)*step;
+var bw=(W-L-4)/(n+1),ch=H-T-Bt,svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Capital année par année : versements, gains et économie d’impôt cumulée"><defs><pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2E7D5B" stroke-width="2.2"/></pattern></defs>';
+for(var g=0;g<=top+1;g+=step){var y=T+ch*(1-g/top);svg+='<line x1="'+L+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#E4E0D6"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#5A6376">'+Math.round(g).toLocaleString('fr-FR')+'</text>'}
+var lab=Math.max(1,Math.ceil((n+1)/9));
+for(var i=0;i<=n;i++){var v=p.s[i],inv=c.ini+12*c.m*i,x=L+i*bw+bw*.15,w=bw*.7,hv=ch*Math.min(inv,v)/top,hg=ch*Math.max(v-inv,0)/top,hs=ch*c.sav[i]/top,yb=T+ch;
+svg+='<rect x="'+x+'" y="'+(yb-hv)+'" width="'+w+'" height="'+hv+'" fill="#152a4e"/><rect x="'+x+'" y="'+(yb-hv-hg)+'" width="'+w+'" height="'+hg+'" fill="#c39a5f"/><rect x="'+x+'" y="'+(yb-hv-hg-hs)+'" width="'+w+'" height="'+hs+'" fill="url(#hx)" stroke="#2E7D5B" stroke-width="1"/>';
+if((i%lab===0&&n-i>=lab)||i===n)svg+='<text x="'+(x+w/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="12" fill="#5A6376">'+(num('age')+i)+' ans</text>'}
+$('chart').innerHTML=svg+'</svg>'}
+document.querySelectorAll('#prof button').forEach(function(b){b.addEventListener('click',function(){prof=+b.dataset.p;document.querySelectorAll('#prof button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});render()})});
+$('base').addEventListener('change',function(){var v=presets[this.value];if(v)for(var i=0;i<3;i++)$('r'+i).value=v[i];render()});
+['r0','r1','r2'].forEach(function(id){$(id).addEventListener('input',function(){$('base').value='own'})});
+document.querySelectorAll('input,select').forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render)});
+render();
+var LOGO=null;function logoData(){if(LOGO)return LOGO;try{var im=$('logo'),cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);LOGO=cv.toDataURL('image/png')}catch(e){LOGO=null}return LOGO}
+function fx(x){return x.replace(/[  ]/g,' ').replace(/−/g,'-')}
+function pe(x){return fx(eur(x))}
+function pp(x){return fx(pct(x))}
+function makePdf(){
+var J=window.jspdf;if(!J||!last){$('pdfmsg').textContent='Le module PDF n’est pas chargé. Réessayez dans un instant.';return Promise.resolve()}
+var c=last.c,p=last.p,eff=last.eff,pr=last.prof;
+var doc=new J.jsPDF({unit:'mm',format:'a4'});
+var NAVY=[21,42,78],INK=[92,102,117],GOLD=[195,154,95],LINE=[228,224,214],GREEN=[46,125,91];
+var M=18,X2=192,W=X2-M,pageN=0;
+function txt(t,x,y,o){o=o||{};doc.setFont(o.f||'helvetica',o.s||'normal');doc.setFontSize(o.z||10);doc.setTextColor.apply(doc,o.c||INK);doc.text(fx(String(t)),x,y,{align:o.a||'left',maxWidth:o.w})}
+function hr(y){doc.setDrawColor.apply(doc,LINE);doc.setLineWidth(.25);doc.line(M,y,X2,y)}
+function footer(){pageN++;txt('NEORIA Advisory · Estimation indicative, sans valeur contractuelle ni fiscale',M,288,{z:7.5});txt(pageN+' / 5',X2,288,{z:7.5,a:'right'})}
+function head(){if(logoData())doc.addImage(LOGO,'PNG',M,12,30,30*393/600);txt(new Date().toLocaleDateString('fr-FR'),X2,18,{z:9,a:'right'});var cl=$('cli').value.trim();if(cl)txt(cl,X2,23,{z:10,c:NAVY,a:'right'})}
+function hatch(x,y,w,h){if(h<.2)return;doc.setDrawColor.apply(doc,GREEN);doc.setLineWidth(.2);doc.rect(x,y,w,h,'S');var st=1.2;for(var d=st;d<w+h;d+=st){var x1=Math.max(x,x+d-h),y1=y+Math.min(d,h),x2=Math.min(x+w,x+d),y2=y+Math.max(0,d-w);doc.line(x1,y1,x2,y2)}}
+function table(y,cols,rows,sel){var x=M;cols.forEach(function(k){var cx=k.a==='r'?x+k.w:x;txt(k.t,cx,y,{z:8,a:k.a==='r'?'right':'left'});x+=k.w});y+=2.5;hr(y);y+=5.5;
+rows.forEach(function(r,i){var x=M;cols.forEach(function(k,j){var cx=k.a==='r'?x+k.w:x;txt(r[j],cx,y,{z:9.5,c:NAVY,s:i===sel?'bold':'normal',a:k.a==='r'?'right':'left'});x+=k.w});y+=2.5;hr(y);y+=5.5});return y}
+var CXm=105,lw=70,lh=lw*393/600;
+if(logoData())doc.addImage(LOGO,'PNG',CXm-lw/2,100,lw,lh);
+doc.setDrawColor.apply(doc,GOLD);doc.setLineWidth(.5);doc.line(CXm-15,100+lh+16,CXm+15,100+lh+16);
+txt('Simulation retraite',CXm,100+lh+32,{f:'times',z:24,c:NAVY,a:'center'});
+txt('PLAN D’ÉPARGNE RETRAITE',CXm,100+lh+41,{z:9,a:'center'});
+var cl0=$('cli').value.trim();
+if(cl0){txt('Préparée pour',CXm,246,{z:8.5,a:'center'});txt(cl0,CXm,254,{f:'times',z:15,c:NAVY,a:'center'})}
+txt(new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),CXm,cl0?264:250,{z:9,a:'center'});
+pageN=1;doc.addPage();
+head();
+txt('Simulation retraite par PER',M,76,{f:'times',z:24,c:NAVY});
+var par=num('age')+' ans, départ à '+num('ret')+' ans. Foyer de '+c.parts.toString().replace('.',',')+' parts, revenu net imposable de '+pe(c.R)+'. Versement initial de '+pe(c.ini)+', versement mensuel de '+pe(c.m)+'. Gestion '+names[pr].toLowerCase()+' à '+pp(num('r'+pr)/100)+' par an.';
+txt(par,M,85,{z:9.5,w:W});
+var k=[['Économie d’impôt cette année',pe(c.e1)],['Effort réel cette année',pe(c.ini+12*c.m-c.e1)],['Économie d’impôt cumulée',pe(c.eco)],['Capital à '+num('ret')+' ans',pe(p.cap)],['Dont gains',pe(p.gain)],['Rente indicative',pe(p.cap*c.cv/12)+' / mois']];
+hr(97);
+k.forEach(function(it,i){var cx=M+(i%3)*(W/3),cy=106+Math.floor(i/3)*20;txt(it[0],cx,cy,{z:8.5});txt(it[1],cx,cy+8,{f:'times',z:17,c:NAVY})});
+hr(143);
+txt('Évolution du capital et de l’économie d’impôt',M,152,{f:'times',z:13,c:NAVY});
+var CX=M+14,CY=162,CW=W-14,CH=52,n=c.n;
+if(n>=1){var mx=1;p.s.forEach(function(v,i){if(v+c.sav[i]>mx)mx=v+c.sav[i]});
+var st=Math.pow(10,Math.floor(Math.log10(mx))),nm=mx/st;st*=nm>5?2:nm>2?1:.5;var top=Math.ceil(mx/st)*st;
+for(var g=0;g<=top+1;g+=st){var gy=CY+CH*(1-g/top);doc.setDrawColor.apply(doc,LINE);doc.setLineWidth(.2);doc.line(CX,gy,CX+CW,gy);txt(Math.round(g).toLocaleString('fr-FR'),CX-2,gy+1,{z:7,a:'right'})}
+var bw=CW/(n+1),lab=Math.max(1,Math.ceil((n+1)/9));
+for(var i=0;i<=n;i++){var v=p.s[i],inv=Math.min(c.ini+12*c.m*i,v),x=CX+i*bw+bw*.15,w=bw*.7,h1=CH*inv/top,h2=CH*Math.max(v-inv,0)/top;
+doc.setFillColor.apply(doc,NAVY);doc.rect(x,CY+CH-h1,w,h1,'F');doc.setFillColor.apply(doc,GOLD);doc.rect(x,CY+CH-h1-h2,w,h2,'F');hatch(x,CY+CH-h1-h2-CH*c.sav[i]/top,w,CH*c.sav[i]/top);
+if((i%lab===0&&n-i>=lab)||i===n)txt((num('age')+i)+' ans',x+w/2,CY+CH+5,{z:7,a:'center'})}
+}
+var ly=CY+CH+13;doc.setFillColor.apply(doc,NAVY);doc.rect(M,ly-2.5,3,3,'F');txt('Versements',M+5,ly,{z:8});doc.setFillColor.apply(doc,GOLD);doc.rect(M+30,ly-2.5,3,3,'F');txt('Gains',M+35,ly,{z:8});hatch(M+52,ly-2.5,3,3);txt('Économie d’impôt cumulée',M+57,ly,{z:8});
+txt('Les trois profils',M,ly+16,{f:'times',z:13,c:NAVY});
+var rows=c.res.map(function(r,i){return [names[i],pp(num('r'+i)/100),pe(r.cap),pe(r.gain),pe(r.cap*c.cv/12),tp(r.tri)]});
+table(ly+25,[{t:'Profil',w:32},{t:'Rendement',w:26,a:'r'},{t:'Capital',w:30,a:'r'},{t:'Gains',w:30,a:'r'},{t:'Rente par mois',w:28,a:'r'},{t:'TRI implicite',w:28,a:'r'}],rows,pr);
+footer();
+doc.addPage();head();
+txt('Simulation d’imposition',M,76,{f:'times',z:18,c:NAVY});
+txt(last.taxIntro,M,86,{z:9,w:W});
+var wt=last.taxH.length<3?[120,54]:[56,30,26,34,28],ty=table(104,last.taxH.map(function(t,j){return {t:t.replace('Revenu taxé','Base'),w:wt[j],a:j?'r':'l'}}),last.taxR.map(function(r){return r.map(function(t){return String(t).replace('**','')})}),last.taxBest);
+txt(last.taxSum,M,ty+1,{z:9,c:NAVY,s:'bold',w:W});
+txt(last.taxNote,M,ty+12,{z:8,w:W});
+footer();
+doc.addPage();head();
+txt('À la retraite : en une fois ou fractionné',M,76,{f:'times',z:18,c:NAVY});
+txt(last.retIntro,M,86,{z:9,w:W});
+var sp=function(rs){return rs.map(function(r){return [String(r[0]).replace(' · le plus favorable','')].concat(r.slice(1))})},wr=[38,24,24,24,24,24,16];
+var y=table(104,last.retH.map(function(t,j){return {t:t,w:wr[j],a:j?'r':'l'}}),sp(last.retR),last.retBest);
+txt(last.retSum,M,y+1,{z:9,c:NAVY,s:'bold',w:W});
+txt(last.retNote,M,y+12,{z:8,w:W});
+y+=34;
+txt('Capital ou rente ?',M,y,{f:'times',z:18,c:NAVY});
+txt(last.crIntro,M,y+10,{z:9,w:W});
+var wc=[66,24,34,28,22];
+var y2=table(y+26,last.crH.map(function(t,j){return {t:t,w:wc[j],a:j?'r':'l'}}),sp(last.crR),last.crBest);
+txt(last.crSum,M,y2+1,{z:9,c:NAVY,s:'bold',w:W});
+txt(last.crNote,M,y2+14,{z:8,w:W});
+footer();
+doc.addPage();head();
+txt('Si vous sortez avant la retraite',M,76,{f:'times',z:18,c:NAVY});
+txt(last.exIntro,M,86,{z:9,w:W});
+var we=[50,28,28,34,34];
+var y4=table(102,last.exH.map(function(t,j){return {t:t,w:we[j],a:j?'r':'l'}}),last.exR,-1);
+txt(last.exNote,M,y4+1,{z:8,w:W});
+var y3=y4+22;txt('Les 7 cas de déblocage anticipé',M,y3,{f:'times',z:13,c:NAVY});y3+=9;
+['Achat de la résidence principale','Décès du conjoint ou du partenaire de PACS','Invalidité du titulaire, de son conjoint ou d’un enfant','Fin des droits au chômage','Surendettement du titulaire','Liquidation judiciaire d’un non-salarié','Enfant à charge gravement malade, handicapé ou accidenté (depuis le 14 juin 2026)'].forEach(function(t){txt('· '+t,M,y3,{z:9.5,c:NAVY});y3+=6.5});
+y3+=8;txt('Hypothèses',M,y3,{f:'times',z:13,c:NAVY});y3+=6;
+txt(last.fn,M,y3,{z:8.5,w:W});
+txt('Mentions légales',M,260,{z:8,c:NAVY,s:'bold'});
+txt('Simulation fournie à titre indicatif par NEORIA Advisory, 127 boulevard Malesherbes, 75017 Paris. Elle ne constitue ni un conseil en investissement ni une recommandation personnalisée. Investir comporte un risque de perte en capital. Les performances passées ne préjugent pas des performances futures.',M,265,{z:8,w:W});
+footer();
+var nm2=($('cli').value.trim().replace(/[^A-Za-z0-9À-ÿ ]/g,'')||'').trim();
+var fn='Simulation PER'+(nm2?' '+nm2:'')+'.pdf';
+doc.save(fn);$('pdfmsg').textContent='PDF téléchargé.';return Promise.resolve()
+}
+
+$('pdf').addEventListener('click',function(){$('pdfmsg').textContent='';makePdf()});
+})();
+</script>
+<script>(function(){function h(){parent.postMessage({neoriaH:document.documentElement.scrollHeight,id:'per'},'*')}new ResizeObserver(h).observe(document.body);addEventListener('load',h)})();</script>
+</body>
+</html>

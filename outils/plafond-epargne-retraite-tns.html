@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur plafond épargne retraite TNS – NEORIA Advisory</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#152a4e;--lime:#f1e4cc;--coral:#c39a5f;--bg:#fff;--ink:#1c2431;--mut:#5c6675;--line:#e7e9ee;--card:#f7f8fa;--ok:#1f6b4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.08;margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+body>header{margin:0}
+.num{font-variant-numeric:tabular-nums}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<style>
+header{background:var(--g);color:#fff;padding:26px 0 28px;border-radius:4px}
+header h1{font-size:clamp(28px,4.5vw,44px);max-width:20ch}
+header p{color:var(--lime);margin:10px 0 0;max-width:68ch}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:rgba(230,245,200,.25);margin-top:24px;border-top:1px solid rgba(230,245,200,.35)}
+.kp div{background:var(--g);padding:14px 16px 4px 0}
+.kp b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 'Cormorant Garamond',Georgia,serif}
+.kp span{font-size:13px;color:var(--lime)}
+.kp em{font-style:normal;font-size:13px;display:block;color:#cfe3d8}
+#verdict{margin-top:18px;padding:12px 16px;background:var(--lime);color:#0c2b24;font-weight:600;border-radius:4px}
+#verdict.bad{background:#f3d5cf;color:#5a1a10}
+</style>
+<header><div class="w">
+<h1>Votre plafond épargne retraite en un coup d'œil</h1>
+<p>Saisissez la liasse 2035, la déclaration 2042 et l'avis d'imposition. Le simulateur recalcule ce qui aurait dû être déclaré et ce qu'on peut encore verser.</p>
+<div class="kp num">
+<div><span>Case 6OS correcte</span><b id="k6os">–</b><em id="k6osd"></em></div>
+<div><span>Plafond calculé de l'année</span><b id="kplaf">–</b><em id="kplafd"></em></div>
+<div><span>Plafond pour les versements suivants</span><b id="kdisp">–</b><em id="kdispd"></em></div>
+<div><span>Économie d'impôt du versement</span><b id="keco">–</b><em id="kecod"></em></div>
+</div>
+<div id="verdict">–</div>
+</div></header>
+
+<style>
+main{padding:28px 0 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+fieldset{border:0;border-top:2px solid var(--g);margin:0 0 22px;padding:12px 0 0}
+legend{font:700 19px 'Cormorant Garamond',Georgia,serif;padding:0 10px 0 0;color:var(--g)}
+.src{font-size:13px;color:var(--mut);margin:0 0 10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.f label{font-size:15px}.f small{display:block;color:var(--mut);font-size:13px}
+input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);text-align:right}
+select{text-align:left}
+input:focus,select:focus,button:focus{outline:3px solid var(--coral);outline-offset:1px}
+.tag{font-size:13px;color:var(--mut);margin:-6px 0 14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--g);border-color:currentColor}
+</style>
+<main><div class="w grid">
+<form id="frm" autocomplete="off">
+<p class="tag">Pré-rempli avec un exemple. Remplacez par les chiffres de votre liasse, de votre déclaration et de votre avis d'imposition.</p>
+
+<fieldset><legend>1. Année et PASS</legend>
+<div class="f"><label for="an">Année des revenus<small>exercice de la 2035 et de la 2042</small></label><select id="an"><option>2023</option><option>2024</option><option selected>2025</option><option>2026</option></select></div>
+<div class="f"><label for="pss">PASS de l'année<small>rempli selon l'année, modifiable</small></label><input id="pss" inputmode="decimal" value="47100"></div>
+</fieldset>
+
+<fieldset><legend>2. Liasse 2035</legend>
+<p class="src">Annexe 2035-B ligne CP, annexe 2035-A cadre « Charges sociales personnelles ».</p>
+<div class="f"><label for="cp">Bénéfice imposable<small>ligne CP, = case 5QC</small></label><input id="cp" inputmode="decimal" value="216750"></div>
+<div class="f"><label for="bu">Cotisations facultatives PER<small>ligne BU (PER, art. 154 bis)</small></label><input id="bu" inputmode="decimal" value="42500"></div>
+<div class="f"><label for="bz">Cotisations facultatives Madelin<small>ligne BZ, total</small></label><input id="bz" inputmode="decimal" value="11255"></div>
+<div class="f"><label for="mr">dont Madelin retraite<small>le reste est prévoyance / santé</small></label><input id="mr" inputmode="decimal" value="0"></div>
+</fieldset>
+
+<fieldset><legend>3. Déclaration 2042</legend>
+<div class="f"><label for="d6os">Case 6OS déclarée<small>montant saisi dans la déclaration</small></label><input id="d6os" inputmode="decimal" value="25925"></div>
+<div class="f"><label for="q6">Case 6QS<small>cotisations retraite d'entreprise (art. 83, PERO, abondement)</small></label><input id="q6" inputmode="decimal" value="0"></div>
+<div class="f"><label for="sal">Salaires nets imposables<small>après abattement de 10 %, si activité salariée en plus</small></label><input id="sal" inputmode="decimal" value="0"></div>
+</fieldset>
+
+<fieldset><legend>4. Avis d'imposition</legend>
+<p class="src">Cadre « Plafond épargne retraite » de l'avis reçu l'année suivante.</p>
+<div class="f"><label for="r1" id="lr1">Plafond non utilisé, revenus N-2</label><input id="r1" inputmode="decimal" value="17105"></div>
+<div class="f"><label for="r2" id="lr2">Plafond non utilisé, revenus N-1</label><input id="r2" inputmode="decimal" value="3395"></div>
+<div class="f"><label for="r3" id="lr3">Plafond non utilisé, revenus N</label><input id="r3" inputmode="decimal" value="0"></div>
+<div class="f"><label for="ac" id="lac">Plafond calculé sur les revenus N</label><input id="ac" inputmode="decimal" value="0"></div>
+</fieldset>
+
+<fieldset><legend>5. Versement envisagé</legend>
+<div class="f"><label for="v">Versement sur un PER individuel<small>déduit du revenu global (case 6NS)</small></label><input id="v" inputmode="decimal" value="20500"></div>
+<div class="f"><label for="tmi">Tranche marginale d'imposition</label><select id="tmi"><option value="0">0 %</option><option value="11">11 %</option><option value="30">30 %</option><option value="41">41 %</option><option value="45" selected>45 %</option></select></div>
+</fieldset>
+<button type="button" id="rst" class="alt">Revenir à l'exemple</button>
+</form>
+
+<style>
+.res h2{font-size:24px;margin:0 0 6px}
+.res .src{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--g)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.sec td{background:var(--card);font-weight:600;color:var(--g);border-bottom:0;padding-top:14px}
+tr.key td{font-weight:700}
+.fx{font-size:13px;color:var(--mut)}
+.warn{color:#a3362a;font-weight:600}
+.okc{color:var(--ok);font-weight:600}
+
+</style>
+<section class="res">
+<h2>Calculs détaillés</h2>
+<p class="src">Art. 154 bis et 163 quatervicies du CGI, BOI-IR-BASE-20-50-20 § 340-350. Montants arrondis à l'euro.</p>
+<table class="stack num"><thead><tr><th>Étape</th><th>Calcul</th><th class="r">Montant</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+</div></main>
+
+<style>
+.rec{border-top:2px solid var(--g);padding:24px 0 40px}
+.rec h2{font-size:24px}
+.rec pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;font:14.5px/1.6 Inter,sans-serif;margin:12px 0}
+.rec .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nt{font-size:13px;color:var(--mut);max-width:80ch}
+</style>
+<section class="rec"><div class="w">
+<div class="row"><h2>Texte de réclamation</h2><button type="button" id="cpy">Copier le texte</button><span id="cpst" class="nt" aria-live="polite"></span></div>
+<p class="nt">À envoyer au service des impôts des particuliers (SIP), par la messagerie sécurisée de l'espace particulier : « Je signale une erreur sur le montant de mon impôt ». Joindre la 2035-A et les attestations fiscales des contrats.</p>
+<pre id="txt"></pre>
+<p class="nt">Simulation indicative. Le plafond 154 bis est calculé sur le bénéfice avant déduction des cotisations facultatives ; la fraction de 15 % exclue de la case 6OS est calculée sur le bénéfice après déduction (BOI-IR-BASE-20-50-20 § 340). Les plafonds non utilisés se reportent sur les 5 années suivantes. La mutualisation des plafonds entre conjoints (case 6QR) n'est pas prise en compte. L'économie d'impôt suppose que tout le montant déduit reste dans la même tranche.</p>
+</div></section>
+
+<script>
+{
+const PASS={2023:43992,2024:46368,2025:47100,2026:48060};
+const $=i=>document.getElementById(i);
+const n=i=>{const x=parseFloat(String($(i).value).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
+const R=x=>Math.round(x);
+const e=x=>R(x).toLocaleString('fr-FR')+' €';
+const DEF={};document.querySelectorAll('#frm input,#frm select').forEach(x=>DEF[x.id]=x.value);
+
+function calc(){
+  const N=+$('an').value,P=n("pss"),P8=8*P;
+  ['r1','r2','r3'].forEach((k,i)=>$('l'+k).textContent='Plafond non utilisé, revenus '+(N-2+i));
+  $('lac').textContent='Plafond calculé sur les revenus '+N;
+  const cp=n('cp'),bu=n('bu'),bz=n('bz'),mr=Math.min(n('mr'),bz),ps=bz-mr,d6=n('d6os'),q6=n('q6'),sal=n('sal');
+  const ret=bu+mr, bav=cp+bu+bz;
+  // 154 bis : déductibilité des cotisations retraite du bénéfice
+  const b8=Math.min(bav,P8);
+  const p10=Math.max(.1*b8,.1*P), p15=.15*Math.max(0,b8-P), p154=p10+p15;
+  const retDed=Math.min(ret,p154), exc=Math.max(0,ret-p154);
+  const pPS=Math.min(.0375*bav+.07*P,.03*P8);
+  // 6OS
+  const f15=.15*Math.max(0,Math.min(cp,P8)-P);
+  const o6=Math.max(0,retDed-f15);
+  // 163 quatervicies
+  const rp=cp+sal, A=Math.max(.1*Math.min(rp,P8),.1*P);
+  const pl=Math.max(0,A-R(o6)-q6), plD=Math.max(0,A-d6-q6);
+  const rel=n('r1')+n('r2')+n('r3');
+  const disp=rel+pl, dispAvis=rel+n('ac');
+  const v=n('v'),t=+$('tmi').value/100;
+  const ded=Math.min(v,disp), dedA=Math.min(v,dispAvis), eco=ded*t;
+  const gain=R(pl)-R(n('ac'));
+
+  $('k6os').textContent=e(o6);
+  $('k6osd').textContent='déclarée : '+e(d6)+(R(o6)===R(d6)?' — conforme':' — écart '+(R(o6)-R(d6)>0?'+':'')+(R(o6)-R(d6)).toLocaleString('fr-FR')+' €');
+  $('kplaf').textContent=e(pl);$('kplafd').textContent='sur l\'avis : '+e(n('ac'));
+  $('kdisp').textContent=e(disp);$('kdispd').textContent='versements '+(N+1)+' · avis : '+e(dispAvis);
+  $('keco').textContent=e(eco);$('kecod').textContent='déduit '+e(ded)+(v>ded?' · '+e(v-ded)+' non déductibles':'');
+  const vd=$('verdict');
+  if(exc>0){vd.className='bad';vd.textContent='Attention : '+e(exc)+' de cotisations retraite dépassent le plafond 154 bis et n\'étaient pas déductibles du bénéfice.'}
+  else if(gain>0){vd.className='';vd.textContent='Réclamation utile : le plafond '+N+' passe de '+e(n('ac'))+' à '+e(pl)+', soit '+e(gain)+' de déduction en plus (≈ '+e(gain*t)+' d\'impôt).'}
+  else if(gain<0){vd.className='bad';vd.textContent='Le plafond recalculé ('+e(pl)+') est inférieur à celui de l\'avis ('+e(n('ac'))+') : ne pas réclamer, vérifier les données.'}
+  else{vd.className='';vd.textContent='Aucune incidence sur le plafond : '+(R(o6)!==R(d6)?'l\'écart sur la case 6OS ne change pas le plafond, une réclamation n\'apporterait rien.':'la déclaration est cohérente.')}
+
+  const rows=[
+   ['s','A. Déductibilité des cotisations du bénéfice (art. 154 bis)'],
+   ['Bénéfice avant cotisations facultatives','CP + BU + BZ = '+e(cp)+' + '+e(bu)+' + '+e(bz),bav],
+   ['Limite 10 %','10 % × min(bénéfice ; 8 PASS = '+e(P8)+'), mini 10 % PASS',p10],
+   ['Supplément 15 %','15 % × (bénéfice plafonné − 1 PASS)',p15],
+   ['k','Plafond retraite 154 bis','10 % + 15 %',p154],
+   ['Cotisations retraite déduites','PER (BU) + Madelin retraite = '+e(bu)+' + '+e(mr),ret],
+   ['Contrôle',exc>0?'<span class="warn">Excédent non déductible</span>':'<span class="okc">Dans la limite</span>',exc>0?exc:null],
+   ['Plafond prévoyance / santé','min(3,75 % × bénéfice + 7 % PASS ; 3 % × 8 PASS) — Madelin hors retraite : '+e(ps),pPS],
+   ['s','B. Case 6OS'],
+   ['Fraction de 15 % exclue','15 % × (min(CP ; 8 PASS) − PASS) = 15 % × ('+e(Math.min(cp,P8))+' − '+e(P)+') · bénéfice après déduction (§ 340)',f15],
+   ['k','Case 6OS correcte','cotisations retraite déductibles − fraction 15 %, mini 0',o6],
+   ['Case 6OS déclarée','',d6],
+   ['s','C. Plafond épargne retraite '+N+' (art. 163 quatervicies)'],
+   ['Revenus professionnels','bénéfice CP + salaires nets',rp],
+   ['Plafond brut','max(10 % × min(revenus ; 8 PASS) ; 10 % PASS)',A],
+   ['À déduire','case 6OS + case 6QS = '+e(o6)+' + '+e(q6),R(o6)+q6],
+   ['k','Plafond calculé '+N,'plafond brut − 6OS − 6QS, mini 0',pl],
+   ['Avec la 6OS déclarée','plafond brut − '+e(d6)+' − 6QS',plD],
+   ['Sur l\'avis','',n('ac')],
+   ['s','D. Plafond pour les versements '+(N+1)],
+   ['Plafonds non utilisés','revenus '+(N-2)+' + '+(N-1)+' + '+N,rel],
+   ['k','Plafond disponible recalculé','reliquats + plafond '+N,disp],
+   ['Plafond disponible selon l\'avis','reliquats + plafond de l\'avis',dispAvis],
+   ['s','E. Versement envisagé'],
+   ['Versement','',v],
+   ['Déductible (plafond recalculé)','min(versement ; plafond disponible)',ded],
+   ['Déductible (plafond de l\'avis)','si la réclamation n\'aboutit pas',dedA],
+   ['k','Économie d\'impôt','déductible × TMI '+R(t*100)+' %',eco],
+  ];
+  $('tb').innerHTML=rows.map(r=>r[0]==='s'?`<tr class="sec"><td colspan="3">${r[1]}</td></tr>`:r[0]==='k'?`<tr class="key"><td>${r[1]}</td><td class="fx">${r[2]}</td><td class="r">${e(r[3])}</td></tr>`:`<tr><td>${r[0]}</td><td class="fx">${r[1]}</td><td class="r">${r[2]==null?'':e(r[2])}</td></tr>`).join('');
+
+  $('txt').textContent=`Objet : Rectification case 6OS – déclaration des revenus ${N}
+
+Madame, Monsieur,
+
+J'ai déclaré en case 6OS un montant de ${e(d6)}. Le montant correct est de ${e(o6)}.
+
+Les cotisations retraite versées en ${N} et déduites de mon bénéfice non commercial s'élèvent à ${e(ret)} (2035-A : PER ligne BU ${e(bu)}${mr?', Madelin retraite '+e(mr):''})${ps>0?'. Les cotisations Madelin de prévoyance et de santé ('+e(ps)+') n\'entrent pas dans ce calcul':''}. Conformément à l'article 163 quatervicies du CGI et au BOI-IR-BASE-20-50-20 (§ 340-350), la fraction de 15 % du bénéfice compris entre 1 et 8 PASS n'est pas retenue : 15 % × (${e(Math.min(cp,P8))} − ${e(P)}) = ${e(f15)}. Le montant à retenir en case 6OS est donc de ${e(retDed)} − ${e(f15)} = ${e(o6)}.
+
+Cette correction ne modifie pas l'impôt dû au titre de ${N}. Elle porte le plafond épargne retraite calculé sur les revenus ${N} de ${e(n('ac'))} à ${e(pl)}. Je vous remercie de bien vouloir rectifier le plafond figurant sur mon avis d'impôt ${N+1}.
+
+Pièces jointes : déclaration 2035-A, attestations fiscales ${N} des contrats.
+
+Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.`;
+}
+$('an').addEventListener('change',()=>{$("pss").value=PASS[$('an').value];calc()});
+$('frm').addEventListener('input',calc);
+$('frm').addEventListener('change',calc);
+$('rst').addEventListener('click',()=>{for(const k in DEF)$(k).value=DEF[k];calc()});
+$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('cpst').textContent='Texte copié.'}catch(_){$('cpst').textContent='Copie refusée : sélectionnez le texte à la main.'}});
+calc();
+}
+</script>
+<script>(function(){function h(){parent.postMessage({neoriaH:document.documentElement.scrollHeight,id:'tns'},'*')}new ResizeObserver(h).observe(document.body);addEventListener('load',h)})();</script>
+</body></html>
