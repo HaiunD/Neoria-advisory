@@ -136,7 +136,7 @@ a{color:inherit;text-decoration:none}
 .section-why{background:var(--paper-2);border-top:1px solid var(--line)}
 
 /* Pôles équipe */
-.pole-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1000px;margin:34px auto 0}
+.pole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:780px;margin:34px auto 0}
 .pole-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px 22px;text-align:center}
 .pole-icon{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:var(--navy);color:var(--gold-soft);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:17px;margin-bottom:14px}
 .pole-card h3{font-size:20px;margin-bottom:8px}
@@ -239,7 +239,7 @@ a{color:inherit;text-decoration:none}
   .nav a:not(.nav-cta){display:none}
   .hero-grid{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
-  .pole-grid{grid-template-columns:1fr 1fr}
+  .pole-grid{grid-template-columns:1fr}
   .panel-list{grid-template-columns:1fr}
   .metiers-hint{margin-top:-30px}
   .hero-visual{display:none}
@@ -251,10 +251,3 @@ a{color:inherit;text-decoration:none}
   .team-body{padding:28px}
   .contact-grid{grid-template-columns:1fr;gap:8px}
 }
-
-/* Simulateurs */
-.article .container.wide{max-width:1180px}
-.tool-frame{display:block;width:100%;min-height:1200px;border:1px solid var(--line);border-radius:6px;background:#fff;margin:8px 0 40px}
-.tool-note{font-size:13.5px!important;color:var(--muted)!important}
-@media(max-width:860px){#simulateurs .cards{grid-template-columns:1fr!important}}
-.card-accent .card-more{color:var(--gold-soft)}
